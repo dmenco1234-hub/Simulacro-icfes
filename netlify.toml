@@ -4,9 +4,10 @@
       functions = "netlify/functions"
 
       [functions]
-        node_bundler = "esbuild"
-          external_node_modules = ["@prisma/client", "prisma"]
-            included_files = ["prisma/**"]
+        # "nft" incluye solo los archivos que la función usa de verdad (cliente y motor
+        # de Prisma). No agregar el paquete "prisma" (CLI) aquí: suma más de 100 MB
+        # y AWS Lambda rechaza funciones de más de 250 MB descomprimidas.
+        node_bundler = "nft"
 
             [[redirects]]
               from = "/api/*"

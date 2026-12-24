@@ -5,51 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulacros ICFES · Prototipo</title>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--primary:#2f5bea;--green:#22a06b;--orange:#f0a020;--red:#e5484d;--border:#e2e6ef}
+:root{--bg:#f8f5fe;--card:#ffffff;--ink:#2e2458;--muted:#9a90b8;--primary:#8b5cf6;--primary2:#c084fc;--soft:#f4edff;--green:#2fbf8f;--orange:#f5a524;--red:#f0506e;--border:#ece5fb;--shadow:0 16px 40px -20px rgba(139,92,246,.38)}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
-header button{background:transparent;border:1px solid #ffffff66;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;margin-left:8px}
-main{max-width:980px;margin:24px auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.stat{font-size:30px;font-weight:700}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 85% 0%,#f1e6ff 0%,#fdfbff 42%,#f8f5fe 100%) fixed;color:var(--ink);min-height:100vh}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:248px;background:#fff;border-right:1px solid var(--border);padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 22px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 12px 24px -10px rgba(139,92,246,.6)}
+.brand b{display:block;font-size:15px}
+.brand small{color:var(--muted);font-size:12px}
+.menu-label{font-size:11px;letter-spacing:.14em;color:var(--muted);padding:14px 12px 6px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.nav-item:hover{background:var(--soft)}
+.nav-item.active{background:linear-gradient(90deg,#f4edff,#fbf8ff);color:var(--primary);font-weight:700}
+.nav-item.disabled{color:#b3bbd3;cursor:default}
+.nav-item.disabled:hover{background:none}
+.nav-item small{font-size:10px;background:#f1f3fa;color:var(--muted);padding:2px 7px;border-radius:6px;margin-left:auto}
+.ico{width:22px;text-align:center;color:var(--primary);font-size:15px}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.content{flex:1;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 32px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--border)}
+.crumb{color:var(--muted);font-size:14px}
+.user-chip{display:flex;align-items:center;gap:10px;font-size:14px}
+.user-chip small{display:block;color:var(--muted);font-size:12px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#c084fc,#f0abfc);color:#fff;display:grid;place-items:center;font-weight:700}
+main{padding:28px 32px 60px;max-width:1120px}
+.eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--primary);text-transform:uppercase}
+h2{font-size:28px;margin:6px 0 8px;letter-spacing:-.02em}
+h3{margin:0 0 8px;font-size:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.stat{font-size:36px;font-weight:800;margin-top:6px;letter-spacing:-.03em}
+.stat small{font-size:15px;color:var(--muted);font-weight:600}
 .muted{color:var(--muted);font-size:14px}
-.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-button.primary{background:var(--primary);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600}
-button.ghost{background:#fff;border:1px solid var(--border);padding:8px 14px;border-radius:8px;cursor:pointer;margin-right:6px}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:10px;background:#fdfbff}
+button{font:inherit}
+button.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border:0;padding:11px 18px;border-radius:12px;cursor:pointer;font-weight:700;box-shadow:0 12px 24px -12px rgba(139,92,246,.7)}
+button.ghost{background:#fff;border:1px solid var(--border);padding:9px 14px;border-radius:12px;cursor:pointer;margin-right:6px;color:var(--ink);font-weight:600}
+button.ghost:hover{border-color:var(--primary);color:var(--primary)}
 button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;margin:4px 0 12px}
-label.f{font-size:14px;font-weight:600}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:12px;font:inherit;margin:4px 0 12px;background:#fdfbff}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(139,92,246,.16)}
+label.f{font-size:13px;font-weight:600;color:#44507a}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border);font-size:14px}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.DRAFT{background:#fff3d6;color:#8a5a00}
-.PUBLISHED{background:#dcf5ea;color:#11643f}
-.bar{height:10px;background:#eceff5;border-radius:6px;overflow:hidden}
-.bar>div{height:100%;transition:width .4s}
-.row{margin-bottom:14px}
-.opt{display:block;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:8px 0;cursor:pointer;background:#fff}
-.opt.sel{border-color:var(--primary);background:#eef3ff}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--border);font-size:14px}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.DRAFT{background:#fff3d6;color:#9a6100}
+.PUBLISHED{background:#dcf9ec;color:#11804f}
+.bar{height:10px;background:#f1ebfd;border-radius:999px;overflow:hidden}
+.bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--primary2));transition:width .6s}
+.row{margin-bottom:16px}
+.opt{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;background:#fff;transition:border-color .15s}
+.opt:hover{border-color:var(--primary);background:#fdfaff}
+.opt.sel{border-color:var(--primary);background:#f4edff}
 .opt.ok{border-color:var(--green);background:#e8f8f0}
 .opt.bad{border-color:var(--red);background:#fdecec}
-.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;color:var(--primary)}
 .nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
-.nav button{width:38px;height:38px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer}
-.nav button.answered{background:#dfe8ff;border-color:var(--primary)}
+.nav button{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:#fff;cursor:pointer}
+.nav button.answered{background:#ede4ff;border-color:var(--primary)}
 .nav button.current{outline:2px solid var(--ink)}
-.rec{background:#fff8e6;border-left:4px solid var(--orange);padding:12px 16px;border-radius:8px}
+.rec{background:linear-gradient(90deg,#fbf3ff,#fff);border-left:4px solid var(--orange);padding:14px 18px;border-radius:14px}
 .err{color:var(--red);font-size:14px;min-height:18px}
-.banner{background:#e9f0ff;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px}
-h2{margin:8px 0 16px}
+.banner{background:linear-gradient(90deg,#f4edff,#fbf8ff);border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:14px;color:#44507a}
+@media(max-width:760px){
+  .shell{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:12px;border-right:0;border-bottom:1px solid var(--border);gap:6px}
+  .brand,.menu-label,.sidebar-foot{display:none}
+  .nav-item{white-space:nowrap;padding:9px 12px}
+  .topbar{padding:14px 16px}
+  main{padding:20px 16px 48px}
+  .two{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<header>
-  <strong>Simulacros ICFES</strong>
-  <div id="userbox"></div>
-</header>
-<main id="app"></main>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="content">
+    <div class="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div id="userbox"></div>
+    </div>
+    <main id="app"></main>
+  </div>
+</div>
 
 <script>
 /* ==========================================================================
@@ -66,9 +109,9 @@ const AREAS = {
 // Datos de ejemplo
 const db = {
   users: [
-    { id: 1, email: "admin@demo.com", password: "admin123", name: "Administrador", role: "ADMIN", mustChangePassword: false },
-    { id: 2, email: "ana@demo.com", password: "3001234567", name: "Ana", role: "STUDENT", mustChangePassword: true },
-    { id: 3, email: "luis@demo.com", password: "3109876543", name: "Luis", role: "STUDENT", mustChangePassword: false }
+    { id: 1, email: "admin@demo.com", name: "Administrador", role: "ADMIN", mustChangePassword: false },
+    { id: 2, email: "ana@demo.com", celular: "3001234567", name: "Ana", role: "STUDENT", mustChangePassword: true },
+    { id: 3, email: "luis@demo.com", celular: "3109876543", name: "Luis", role: "STUDENT", mustChangePassword: false }
   ],
   exams: [
     {
@@ -106,20 +149,26 @@ function route() {
   const parts = (location.hash.slice(1) || "/login").split("/").filter(Boolean);
   const section = parts[0];
 
-  if (!session && section !== "login") return go("/login");
-  if (session && section === "login") return go(session.role === "ADMIN" ? "/admin" : "/estudiante");
+  if (!session && section !== "login" && section !== "docs") return go("/login");
+  if (session && section === "login") return go(homeFor(session));
+  if (session && session.mustChangePassword && section !== "cambiar-clave") return go("/cambiar-clave");
   if (session && section === "admin" && session.role !== "ADMIN") return go("/estudiante");
   if (session && section === "estudiante" && session.role !== "STUDENT") return go("/admin");
 
   renderUser();
   const app = $("#app");
+  if (section === "docs") return renderDocs(app);
+  if (section === "cambiar-clave") return renderChangePassword(app);
   if (section === "login") return renderLogin(app);
   if (section === "admin") {
+    if (parts[1] === "estudiantes") return renderStudents(app);
+    if (parts[1] === "categorias") return renderCategories(app);
     if (parts[1] === "simulacro") return renderEditor(app, parts[2]);
     if (parts[1] === "resultados") return renderAdminResults(app, parts[2]);
     return renderAdminDash(app);
   }
   if (section === "estudiante") {
+    if (parts[1] === "resultados") return renderMyResults(app);
     if (parts[1] === "presentar") return renderTake(app, +parts[2]);
     if (parts[1] === "resultado") return renderResult(app, +parts[2]);
     return renderStudentDash(app);
@@ -128,12 +177,32 @@ function route() {
 }
 
 function renderUser() {
+  const sec = (location.hash.slice(1) || "/login").split("/").filter(Boolean)[0] || "login";
+  const cur = location.hash || "#/login";
+  const items = session ? MENUS[session.role] : [];
+  const nav = items.map(([label, href, icon, scroll]) => {
+    if (!href) return `<span class="nav-item disabled"><span class="ico">${icon}</span>${label}<small>Pronto</small></span>`;
+    const active = !scroll && cur === href ? "active" : "";
+    const click = scroll ? ` onclick="openSection('${scroll}')"` : "";
+    return `<a class="nav-item ${active}" href="${href}"${click}><span class="ico">${icon}</span>${label}</a>`;
+  }).join("");
+  $("#sidebar").innerHTML = `
+    <div class="brand"><div class="logo">S</div><div><b>Simulacros ICFES</b><small>Tu meta, tu esfuerzo</small></div></div>
+    ${session ? '<div class="menu-label">MENÚ PRINCIPAL</div>' : ""}
+    ${nav}
+    <div class="sidebar-foot"><a class="nav-item ${cur === "#/docs" ? "active" : ""}" href="#/docs"><span class="ico">▦</span>Documentación</a></div>`;
+  const names = { login: "Ingreso", docs: "Documentación", admin: "Administrador", estudiante: "Inicio", "cambiar-clave": "Nueva contraseña" };
+  $("#crumb").textContent = "Plataforma / " + (names[sec] || "Inicio");
   $("#userbox").innerHTML = session
-    ? `${esc(session.name)} · <button onclick="logout()">Salir</button>`
+    ? `<div class="user-chip"><div class="avatar">${esc(session.name.charAt(0).toUpperCase())}</div><div><b>${esc(session.name)}</b><small>${session.role === "ADMIN" ? "Administrador" : "Estudiante"}</small></div><button class="ghost" onclick="logout()">Salir</button></div>`
     : "";
 }
 
-function logout() {
+// A dónde debe ir cada usuario después de entrar
+const homeFor = s => s.role === "ADMIN" ? "/admin" : s.mustChangePassword ? "/cambiar-clave" : "/estudiante";
+
+async function logout() {
+  await fetch("/api/logout", { method: "POST" }).catch(() => {});
   session = null;
   drafts = {};
   go("/login");
@@ -152,20 +221,29 @@ function renderLogin(app) {
       <input id="pw" type="password" autocomplete="current-password">
       <div id="lerr" class="err"></div>
       <button class="primary" onclick="login()" style="width:100%">Entrar</button>
-      <p class="muted" style="margin-top:16px">
-        Demo administrador: admin@demo.com / admin123<br>
-        Demo estudiante: ana@demo.com / 3001234567
-      </p>
+      
     </div>`;
 }
 
-function login() {
+async function login() {
   const email = $("#em").value.trim().toLowerCase();
-  const pw = $("#pw").value;
-  const u = db.users.find(x => x.email === email && x.password === pw);
-  if (!u) return ($("#lerr").textContent = "Correo o contraseña incorrectos.");
-  session = { id: u.id, email: u.email, name: u.name, role: u.role, mustChangePassword: u.mustChangePassword };
-  go(u.role === "ADMIN" ? "/admin" : "/estudiante");
+  const password = $("#pw").value;
+  $("#lerr").textContent = "";
+  try {
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return ($("#lerr").textContent = data.error || "No se pudo iniciar sesión.");
+    }
+    session = await res.json();
+    go(homeFor(session));
+  } catch {
+    $("#lerr").textContent = "Sin conexión con el servidor.";
+  }
 }
 
 /* ==========================================================================
@@ -272,7 +350,7 @@ function renderEditor(app, id) {
 
 function fillSubs() {
   const a = $("#qa").value;
-  $("#qsub").innerHTML = AREAS[a].map(s => `<option>${esc(s)}</option>`).join("");
+  $("#qsub").innerHTML = (AREAS[a] || []).map(s => `<option>${esc(s)}</option>`).join("");
 }
 
 function saveExam(id) {
@@ -382,56 +460,6 @@ function renderAdminResults(app, id) {
 /* ==========================================================================
    PANEL ESTUDIANTE
    ========================================================================== */
-function renderStudentDash(app) {
-  const mine = db.attempts.filter(a => a.userId === session.id);
-  const global = mine.length ? Math.round(mine.reduce((s, a) => s + a.score, 0) / mine.length) : 0;
-
-  const catalogo = db.exams.filter(e => e.status === "PUBLISHED").map(e => `
-    <div class="card head">
-      <div>
-        <strong>${esc(e.title)}</strong>
-        <div class="muted">${esc(e.description)} · ${e.timeLimitMin} min · ${e.questions.length} preguntas</div>
-      </div>
-      <button class="primary" onclick="go('/estudiante/presentar/${e.id}')">Presentar</button>
-    </div>`).join("") || `<p class="muted">No hay simulacros publicados por ahora.</p>`;
-
-  const mejor = {};
-  db.attempts.forEach(a => { if (!mejor[a.userId] || a.score > mejor[a.userId].score) mejor[a.userId] = a; });
-  const ranking = Object.values(mejor).sort((a, b) => b.score - a.score).map((a, i) => {
-    const u = db.users.find(x => x.id === a.userId);
-    const yo = a.userId === session.id ? ' style="font-weight:700"' : "";
-    return `<tr${yo}><td>${i + 1}</td><td>${esc(u.name)}</td><td>${a.score}%</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted">Sin datos aún.</td></tr>`;
-
-  const historial = mine.map(a => {
-    const e = db.exams.find(x => x.id === a.examId);
-    return `<tr><td>${esc(e && e.title)}</td><td>${a.submittedAt}</td><td>${a.score}%</td>
-      <td><button class="ghost" onclick="go('/estudiante/resultado/${a.id}')">Ver</button></td></tr>`;
-  }).join("") || `<tr><td colspan="4" class="muted">Aún no has presentado simulacros.</td></tr>`;
-
-  const banner = session.mustChangePassword
-    ? `<div class="banner">Estás usando tu número de celular como contraseña inicial. Te recomendamos cambiarla pronto.</div>`
-    : "";
-
-  app.innerHTML = `
-    ${banner}
-    <h2>Hola, ${esc(session.name)}</h2>
-    <div class="grid">
-      <div class="card"><div class="muted">Puntaje global</div><div class="stat">${global}%</div></div>
-      <div class="card"><div class="muted">Simulacros realizados</div><div class="stat">${mine.length}</div></div>
-    </div>
-
-    <h3>Simulacros disponibles</h3>
-    ${catalogo}
-
-    <div class="card"><h3>Ranking</h3><table>
-      <tr><th>#</th><th>Estudiante</th><th>Mejor puntaje</th></tr>${ranking}
-    </table></div>
-
-    <div class="card"><h3>Mi historial</h3><table>
-      <tr><th>Simulacro</th><th>Fecha</th><th>Puntaje</th><th></th></tr>${historial}
-    </table></div>`;
-}
 
 /* ---------- Presentar simulacro ---------- */
 function renderTake(app, examId) {
@@ -439,7 +467,9 @@ function renderTake(app, examId) {
   if (!e || e.questions.length === 0) return (app.innerHTML = `<p>Este simulacro no está disponible.</p>`);
 
   if (!drafts[examId]) {
-    drafts[examId] = { answers: {}, current: 0, deadline: Date.now() + e.timeLimitMin * 60000 };
+    const orders = {};
+    e.questions.forEach(q => { orders[q.id] = shuffle([0, 1, 2, 3]); });
+    drafts[examId] = { answers: {}, current: 0, deadline: Date.now() + e.timeLimitMin * 60000, orders };
   }
   const d = drafts[examId];
   const q = e.questions[d.current];
@@ -458,9 +488,9 @@ function renderTake(app, examId) {
       <div class="muted">Pregunta ${d.current + 1} de ${e.questions.length} · ${esc(q.area)} / ${esc(q.sub)}</div>
       <p style="font-size:17px;line-height:1.5">${esc(q.statement)}</p>
       ${q.imageUrl ? `<img src="${esc(q.imageUrl)}" alt="" style="max-width:100%;border-radius:8px">` : ""}
-      ${q.options.map((o, i) => `
-        <div class="opt ${d.answers[q.id] === i ? "sel" : ""}" onclick="pick(${examId},${q.id},${i})">
-          <strong>${LETTERS[i]}.</strong> ${esc(o)}
+      ${d.orders[q.id].map((orig, pos) => `
+        <div class="opt ${d.answers[q.id] === orig ? "sel" : ""}" onclick="pick(${examId},${q.id},${orig})">
+          <strong>${LETTERS[pos]}.</strong> ${esc(q.options[orig])}
         </div>`).join("")}
       <div class="muted" style="margin-top:8px">Progreso guardado automáticamente.</div>
       <div class="nav">${nav}</div>
@@ -513,7 +543,7 @@ function submitExam(examId, auto = false) {
     const selected = sel === undefined ? null : sel;
     return {
       questionId: q.id, statement: q.statement, options: q.options, correct: q.correct,
-      selected, isCorrect: selected === q.correct,
+      selected, isCorrect: selected === q.correct, order: d.orders[q.id],
       area: q.area, sub: q.sub, explanation: q.explanation
     };
   });
@@ -575,8 +605,8 @@ function renderResult(app, attemptId) {
     <div class="opt ${x.isCorrect ? "ok" : "bad"}" style="cursor:default">
       <strong>${i + 1}. ${esc(x.statement)}</strong>
       <div class="muted" style="margin-top:6px">
-        Tu respuesta: ${x.selected === null ? "Sin responder" : LETTERS[x.selected] + ". " + esc(x.options[x.selected])}
-        · Correcta: ${LETTERS[x.correct]}. ${esc(x.options[x.correct])}
+        Tu respuesta: ${x.selected === null ? "Sin responder" : shownLetter(x, x.selected) + ". " + esc(x.options[x.selected])}
+        · Correcta: ${shownLetter(x, x.correct)}. ${esc(x.options[x.correct])}
       </div>
       <div style="margin-top:6px">${esc(x.explanation)}</div>
     </div>`).join("");
@@ -600,8 +630,613 @@ function renderResult(app, attemptId) {
 /* ==========================================================================
    ARRANQUE
    ========================================================================== */
-window.addEventListener("hashchange", route);
-route();
+/* ==========================================================================
+   GESTIÓN DE ESTUDIANTES (admin)
+   ========================================================================== */
+function maskCel(c) { return c ? c.slice(0, 3) + " ••• " + c.slice(-4) : "—"; }
+
+function validStudent(s) {
+  if (!s.name) return "Falta el nombre.";
+  if (!/^\S+@\S+\.\S+$/.test(s.email)) return "Correo inválido.";
+  if (db.users.some(u => u.email === s.email)) return "Ya existe un usuario con ese correo.";
+  if (!/^\d{10}$/.test(s.celular)) return "El celular debe tener 10 dígitos.";
+  return null;
+}
+
+function createStudent(s) {
+  db.users.push({
+    id: nextId++, name: s.name, email: s.email, celular: s.celular,
+    password: s.celular, role: "STUDENT", mustChangePassword: true
+  });
+}
+
+function renderStudents(app) {
+  const rows = db.users.filter(u => u.role === "STUDENT").map(u => `
+    <tr>
+      <td>${esc(u.name)}</td>
+      <td>${esc(u.email)}</td>
+      <td>${esc(maskCel(u.celular))}</td>
+      <td>${u.mustChangePassword
+        ? '<span class="badge DRAFT">Debe cambiarla</span>'
+        : '<span class="badge PUBLISHED">Activa</span>'}</td>
+      <td><button class="ghost" onclick="resetPw(${u.id})">Restablecer contraseña</button></td>
+    </tr>`).join("") || `<tr><td colspan="5" class="muted">Aún no hay estudiantes.</td></tr>`;
+
+  app.innerHTML = `
+    <div class="head"><h2>Estudiantes</h2><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
+
+    <div class="card">
+      <h3>Agregar estudiante</h3>
+      <label class="f">Nombre</label>
+      <input id="sn">
+      <label class="f">Correo</label>
+      <input id="se" type="email">
+      <label class="f">Celular (10 dígitos; será su contraseña inicial)</label>
+      <input id="sc" inputmode="numeric" maxlength="10">
+      <div class="err" id="serr"></div>
+      <button class="primary" onclick="addStudent()">Agregar estudiante</button>
+
+      <hr style="margin:20px 0;border:0;border-top:1px solid var(--border)">
+      <h4>Carga masiva (JSON)</h4>
+      <p class="muted">Arreglo de objetos con: name, email, celular.</p>
+      <input type="file" accept=".json,application/json" onchange="importStudents(this)">
+    </div>
+
+    <div class="card"><table>
+      <tr><th>Nombre</th><th>Correo</th><th>Celular</th><th>Estado</th><th></th></tr>
+      ${rows}
+    </table></div>`;
+}
+
+function addStudent() {
+  const s = {
+    name: $("#sn").value.trim(),
+    email: $("#se").value.trim().toLowerCase(),
+    celular: $("#sc").value.trim()
+  };
+  const err = validStudent(s);
+  if (err) return ($("#serr").textContent = err);
+  createStudent(s);
+  alert(`Estudiante creado. Usuario: ${s.email}. Contraseña inicial: su celular.`);
+  route();
+}
+
+function importStudents(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const arr = JSON.parse(reader.result);
+      if (!Array.isArray(arr)) throw new Error("El archivo debe contener un arreglo de estudiantes.");
+      let ok = 0;
+      const errores = [];
+      arr.forEach((r, i) => {
+        const s = {
+          name: String(r.name || "").trim(),
+          email: String(r.email || "").trim().toLowerCase(),
+          celular: String(r.celular || "").trim()
+        };
+        const err = validStudent(s);
+        if (err) errores.push(`Fila ${i + 1}: ${err}`);
+        else { createStudent(s); ok++; }
+      });
+      alert(`${ok} estudiantes creados.` + (errores.length ? "\n" + errores.join("\n") : ""));
+      route();
+    } catch (err) {
+      alert("Error al leer el archivo: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetPw(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!confirm(`¿Restablecer la contraseña de ${u.name}? Volverá a ser su celular y deberá cambiarla.`)) return;
+  u.password = u.celular;
+  u.mustChangePassword = true;
+  alert("Contraseña restablecida.");
+  route();
+}
+
+/* ==========================================================================
+   PRIMER INGRESO: CAMBIO DE CONTRASEÑA OBLIGATORIO
+   ========================================================================== */
+function renderChangePassword(app) {
+  app.innerHTML = `
+    <div class="card" style="max-width:380px;margin:40px auto">
+      <h2>Crea tu nueva contraseña</h2>
+      <p class="muted">Por seguridad, reemplaza tu contraseña inicial antes de continuar.</p>
+      <label class="f">Nueva contraseña (mínimo 8 caracteres)</label>
+      <input id="np" type="password" autocomplete="new-password">
+      <label class="f">Confirmar contraseña</label>
+      <input id="np2" type="password" autocomplete="new-password">
+      <div class="err" id="perr"></div>
+      <button class="primary" onclick="changePassword()" style="width:100%">Guardar y continuar</button>
+    </div>`;
+}
+
+function changePassword() {
+  const u = db.users.find(x => x.id === session.id);
+  const p = $("#np").value;
+  const p2 = $("#np2").value;
+  if (p.length < 8) return ($("#perr").textContent = "Debe tener al menos 8 caracteres.");
+  if (p !== p2) return ($("#perr").textContent = "Las contraseñas no coinciden.");
+  if (p === u.celular) return ($("#perr").textContent = "La nueva contraseña no puede ser tu celular.");
+  u.password = p;
+  u.mustChangePassword = false;
+  session.mustChangePassword = false;
+  go("/estudiante");
+}
+
+/* ==========================================================================
+   CATEGORÍAS DE PREGUNTAS (áreas y subcomponentes)
+   ========================================================================== */
+function usageOf(area, sub) {
+  return db.exams.reduce((n, e) =>
+    n + e.questions.filter(q => q.area === area && (sub === undefined || q.sub === sub)).length, 0);
+}
+
+function renderCategories(app) {
+  const bloques = Object.entries(AREAS).map(([area, subs], ai) => `
+    <div class="row" style="border-top:1px solid var(--border);padding-top:12px">
+      <div class="head">
+        <strong>${esc(area)}</strong>
+        <button class="ghost" onclick="delArea(${ai})">Eliminar área</button>
+      </div>
+      <div class="muted">Preguntas en esta área: ${usageOf(area)}</div>
+      <ul style="margin:8px 0">
+        ${subs.map((s, si) => `
+          <li style="margin:4px 0">${esc(s)} <span class="muted">(${usageOf(area, s)} preguntas)</span>
+            <button class="ghost" style="padding:2px 8px" onclick="delSub(${ai},${si})">✕</button>
+          </li>`).join("") || `<li class="muted">Sin subcomponentes.</li>`}
+      </ul>
+    </div>`).join("") || `<p class="muted">Aún no hay áreas.</p>`;
+
+  const opcionesAreas = Object.keys(AREAS).map(a => `<option>${esc(a)}</option>`).join("");
+
+  app.innerHTML = `
+    <div class="head"><h2>Categorías de preguntas</h2><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
+
+    <div class="card">
+      <h3>Áreas y subcomponentes</h3>
+      <p class="muted">Estas categorías aparecen al crear preguntas. Solo se puede eliminar lo que no tenga preguntas asociadas.</p>
+      ${bloques}
+    </div>
+
+    <div class="card">
+      <h3>Nueva área</h3>
+      <label class="f">Nombre del área</label>
+      <input id="na" placeholder="Ej. Lectura crítica">
+      <button class="primary" onclick="addArea()">Agregar área</button>
+    </div>
+
+    <div class="card">
+      <h3>Nuevo subcomponente</h3>
+      <label class="f">Área</label>
+      <select id="nsa">${opcionesAreas}</select>
+      <label class="f">Nombre del subcomponente</label>
+      <input id="ns" placeholder="Ej. Inferencia local">
+      <div class="err" id="caterr"></div>
+      <button class="primary" onclick="addSub()">Agregar subcomponente</button>
+    </div>`;
+}
+
+function addArea() {
+  const name = $("#na").value.trim();
+  if (!name) return ($("#caterr").textContent = "Escribe el nombre del área.");
+  if (AREAS[name]) return ($("#caterr").textContent = "Esa área ya existe.");
+  AREAS[name] = [];
+  route();
+}
+
+function addSub() {
+  const area = $("#nsa").value;
+  const name = $("#ns").value.trim();
+  if (!area) return ($("#caterr").textContent = "Primero crea un área.");
+  if (!name) return ($("#caterr").textContent = "Escribe el nombre del subcomponente.");
+  if (AREAS[area].includes(name)) return ($("#caterr").textContent = "Ese subcomponente ya existe en el área.");
+  AREAS[area].push(name);
+  route();
+}
+
+function delArea(ai) {
+  const area = Object.keys(AREAS)[ai];
+  const n = usageOf(area);
+  if (n > 0) return alert(`No se puede eliminar: hay ${n} preguntas en esta área.`);
+  if (!confirm(`¿Eliminar el área "${area}" y sus subcomponentes?`)) return;
+  delete AREAS[area];
+  route();
+}
+
+function delSub(ai, si) {
+  const area = Object.keys(AREAS)[ai];
+  const sub = AREAS[area][si];
+  const n = usageOf(area, sub);
+  if (n > 0) return alert(`No se puede eliminar: hay ${n} preguntas con este subcomponente.`);
+  AREAS[area].splice(si, 1);
+  route();
+}
+
+/* ==========================================================================
+   MENÚ LATERAL Y NAVEGACIÓN
+   ========================================================================== */
+const MENUS = {
+  ADMIN: [
+    ["Simulacros", "#/admin", "▤"],
+    ["Estudiantes", "#/admin/estudiantes", "◎"],
+    ["Categorías", "#/admin/categorias", "✧"]
+  ],
+  STUDENT: [
+    ["Inicio", "#/estudiante", "⌂"],
+    ["Simulacros", "#/estudiante", "▤", "catalogo"],
+    ["Mis resultados", "#/estudiante/resultados", "≡"],
+    ["Ranking", "#/estudiante", "♛", "ranking"],
+    ["Mis insignias", null, "✧"],
+    ["Anuncios", null, "◇"]
+  ]
+};
+let scrollTarget = null;
+
+// Mezcla (Fisher-Yates) el orden de las opciones de una pregunta
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Letra con la que el estudiante vio una opción original (índice j)
+const shownLetter = (x, j) => LETTERS[x.order ? x.order.indexOf(j) : j];
+
+function openSection(id) {
+  if (location.hash !== "#/estudiante") {
+    scrollTarget = id;
+    return go("/estudiante");
+  }
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
+/* ==========================================================================
+   PANEL ESTUDIANTE: INICIO
+   ========================================================================== */
+function renderStudentDash(app) {
+  const mine = db.attempts.filter(a => a.userId === session.id);
+  const mejor = mine.length ? Math.max(...mine.map(a => a.score)) : 0;
+  const promedio = mine.length ? Math.round(mine.reduce((s, a) => s + a.score, 0) / mine.length) : 0;
+
+  // Progreso por materia (promedio de todos los intentos)
+  const acum = {};
+  mine.forEach(a => a.answers.forEach(x => {
+    acum[x.area] = acum[x.area] || { ok: 0, total: 0 };
+    acum[x.area].total++;
+    if (x.isCorrect) acum[x.area].ok++;
+  }));
+  const barras = Object.entries(acum).map(([area, v]) => {
+    const p = Math.round((v.ok / v.total) * 100);
+    return `<div class="row">
+      <div class="head" style="font-size:14px;margin-bottom:6px"><strong>${esc(area)}</strong><strong>${p}%</strong></div>
+      <div class="bar"><div style="width:${p}%"></div></div>
+    </div>`;
+  }).join("") || `<p class="muted">Presenta un simulacro para ver tu progreso por materia.</p>`;
+
+  const C = 2 * Math.PI * 52;
+  const ring = `<svg width="170" height="170" viewBox="0 0 120 120" style="margin:12px 0">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#f1ebfd" stroke-width="12"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"
+        stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - mejor / 100)}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#1c2747">${mejor}%</text>
+    </svg>`;
+
+  const catalogo = db.exams.filter(e => e.status === "PUBLISHED").map(e => `
+    <div class="item">
+      <div>
+        <strong>${esc(e.title)}</strong>
+        <div class="muted">${esc(e.description)} · ${e.timeLimitMin} min · ${e.questions.length} preguntas</div>
+      </div>
+      <button class="primary" onclick="go('/estudiante/presentar/${e.id}')">Presentar</button>
+    </div>`).join("") || `<p class="muted">No hay simulacros publicados por ahora.</p>`;
+
+  const mejorPorAlumno = {};
+  db.attempts.forEach(a => { if (!mejorPorAlumno[a.userId] || a.score > mejorPorAlumno[a.userId].score) mejorPorAlumno[a.userId] = a; });
+  const ranking = Object.values(mejorPorAlumno).sort((a, b) => b.score - a.score).map((a, i) => {
+    const u = db.users.find(x => x.id === a.userId);
+    const yo = a.userId === session.id ? ' style="font-weight:800;color:var(--primary)"' : "";
+    return `<tr${yo}><td>${i + 1}</td><td>${esc(u.name)}</td><td>${a.score}%</td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted">Sin datos aún.</td></tr>`;
+
+  const banner = session.mustChangePassword
+    ? `<div class="banner">Estás usando tu número de celular como contraseña inicial. Te recomendamos cambiarla pronto.</div>`
+    : "";
+
+  app.innerHTML = `
+    ${banner}
+    <div class="eyebrow">Panel del estudiante</div>
+    <h2>¡Hola, ${esc(session.name)}! <span style="color:var(--primary)">✦</span></h2>
+    <p class="muted">Este es tu espacio para avanzar hacia tu mejor puntaje.</p>
+
+    <div class="grid" style="margin-top:18px">
+      <div class="card"><div class="muted">Mejor puntaje</div><div class="stat">${mejor}<small>/100</small></div><div class="muted">Tu mejor resultado</div></div>
+      <div class="card"><div class="muted">Simulacros completados</div><div class="stat">${String(mine.length).padStart(2, "0")}</div><div class="muted">Evaluaciones finalizadas</div></div>
+      <div class="card"><div class="muted">Promedio general</div><div class="stat">${promedio}%</div><div class="muted">De todos tus intentos</div></div>
+    </div>
+
+    <div class="two">
+      <div class="card"><h3>Tu progreso por materia</h3><p class="muted">Promedio de tus simulacros.</p>${barras}</div>
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center">
+        <div class="muted" style="align-self:flex-start">Tu camino</div>
+        ${ring}
+        <div class="muted">Cada intento te acerca a tu meta.</div>
+      </div>
+    </div>
+
+    <div class="card" id="catalogo"><h3>Simulacros disponibles</h3>${catalogo}</div>
+    <div class="card" id="ranking"><h3>Ranking</h3><table>
+      <tr><th>#</th><th>Estudiante</th><th>Mejor puntaje</th></tr>${ranking}
+    </table></div>`;
+
+  if (scrollTarget) {
+    document.getElementById(scrollTarget)?.scrollIntoView({ behavior: "smooth" });
+    scrollTarget = null;
+  }
+}
+
+function renderMyResults(app) {
+  const mine = db.attempts.filter(a => a.userId === session.id);
+  const rows = mine.map(a => {
+    const e = db.exams.find(x => x.id === a.examId);
+    return `<tr>
+      <td>${esc(e && e.title)}</td><td>${a.submittedAt}</td>
+      <td><span class="badge PUBLISHED">${a.score}%</span></td>
+      <td><button class="ghost" onclick="go('/estudiante/resultado/${a.id}')">Ver detalle</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="4" class="muted">Aún no has presentado simulacros.</td></tr>`;
+
+  app.innerHTML = `
+    <div class="eyebrow">Mis resultados</div>
+    <h2>Historial de simulacros</h2>
+    <div class="card"><table>
+      <tr><th>Simulacro</th><th>Fecha</th><th>Puntaje</th><th></th></tr>${rows}
+    </table></div>`;
+}
+
+/* ---------- Documentación embebida ---------- */
+function renderDocs(app) {
+  app.innerHTML = `
+    <div class="head"><h2>Documentación</h2><button class="ghost" onclick="go('/login')">← Volver</button></div>
+    <div class="card"><h3>Esquema de base de datos (Prisma)</h3><pre id="docSchema" style="white-space:pre-wrap;font-size:13px"></pre></div>
+    <div class="card"><h3>README</h3><pre id="docReadme" style="white-space:pre-wrap;font-size:13px"></pre></div>`;
+  $("#docSchema").textContent = document.getElementById("schema-src").textContent.trim();
+  $("#docReadme").textContent = document.getElementById("readme-src").textContent.trim();
+}
+
+async function boot() {
+  try {
+    const res = await fetch("/api/me");
+    if (res.ok) session = await res.json();
+  } catch {}
+  window.addEventListener("hashchange", route);
+  route();
+}
+boot();
+</script>
+<script type="text/plain" id="schema-src">
+// Esquema de la plataforma de simulacros tipo ICFES (Saber 11)
+// Motor: PostgreSQL. Migrar con: npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Usuarios y roles ----------
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  email              String    @unique
+  name               String
+  role               Role
+  // Estudiantes: hash (bcrypt) del celular como contraseña inicial.
+  // Administradores: hash de su contraseña segura.
+  passwordHash       String    @map("password_hash")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  createdExams Exam[]    @relation("ExamCreator")
+  attempts     Attempt[]
+
+  @@map("users")
+}
+
+// ---------- Contenido: áreas, subcomponentes, simulacros y preguntas ----------
+
+enum ExamStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Exam {
+  id           Int        @id @default(autoincrement())
+  title        String
+  description  String?    @db.Text
+  timeLimitMin Int        @map("time_limit_min")
+  status       ExamStatus @default(DRAFT)
+  createdById  Int        @map("created_by_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  createdBy User       @relation("ExamCreator", fields: [createdById], references: [id])
+  questions Question[]
+  attempts  Attempt[]
+
+  @@index([status])
+  @@map("exams")
+}
+
+model Area {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique // p. ej. "Ciencias Naturales", "Matemáticas"
+  subcomponents Subcomponent[]
+  questions     Question[]
+
+  @@map("areas")
+}
+
+model Subcomponent {
+  id        Int        @id @default(autoincrement())
+  name      String     // p. ej. "Química", "Física", "Biología"
+  areaId    Int        @map("area_id")
+  area      Area       @relation(fields: [areaId], references: [id])
+  questions Question[]
+
+  @@unique([areaId, name])
+  @@map("subcomponents")
+}
+
+model Question {
+  id              Int     @id @default(autoincrement())
+  examId          Int     @map("exam_id")
+  position        Int
+  statement       String  @db.Text
+  imageUrl        String? @map("image_url")
+  options         String[] // exactamente 4 opciones (A, B, C, D), validado en la aplicación
+  correctIndex    Int     @map("correct_index") // 0 = A ... 3 = D
+  explanation     String  @db.Text // obligatoria: retroalimentación del administrador
+  areaId          Int     @map("area_id")
+  subcomponentId  Int     @map("subcomponent_id")
+
+  exam           Exam            @relation(fields: [examId], references: [id], onDelete: Cascade)
+  area           Area            @relation(fields: [areaId], references: [id])
+  subcomponent   Subcomponent    @relation(fields: [subcomponentId], references: [id])
+  attemptAnswers AttemptAnswer[]
+
+  @@unique([examId, position])
+  @@map("questions")
+}
+
+// ---------- Intentos y respuestas ----------
+
+model Attempt {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @map("user_id")
+  examId         Int       @map("exam_id")
+  score          Int       // porcentaje 0-100 (redondeado)
+  correctCount   Int       @map("correct_count")
+  totalQuestions Int       @map("total_questions")
+  startedAt      DateTime  @map("started_at")
+  submittedAt    DateTime? @map("submitted_at")
+  emailSentAt    DateTime? @map("email_sent_at")
+
+  user    User            @relation(fields: [userId], references: [id])
+  exam    Exam            @relation(fields: [examId], references: [id])
+  answers AttemptAnswer[]
+
+  @@index([examId])
+  @@index([userId])
+  @@map("attempts")
+}
+
+// Copia (snapshot) de cada pregunta tal como se presentó en el intento.
+// Si el administrador edita o borra la pregunta después, el historial no cambia.
+model AttemptAnswer {
+  id               Int     @id @default(autoincrement())
+  attemptId        Int     @map("attempt_id")
+  questionId       Int?    @map("question_id") // referencia viva, nula si la pregunta se borró
+  position         Int
+  statement        String  @db.Text
+  options          String[]
+  correctIndex     Int     @map("correct_index")
+  explanation      String  @db.Text
+  areaName         String  @map("area_name")
+  subcomponentName String  @map("subcomponent_name")
+  selectedIndex    Int?    @map("selected_index") // null = sin responder
+  isCorrect        Boolean @map("is_correct")
+
+  attempt  Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([attemptId])
+  @@map("attempt_answers")
+}
+
+</script>
+<script type="text/plain" id="readme-src">
+# Plataforma de simulacros tipo ICFES (Saber 11)
+
+## Estructura de carpetas
+
+```
+icfes-simulacros/
+├── prisma/
+│   └── schema.prisma            # Usuarios, roles, áreas, subcomponentes, simulacros, preguntas, intentos y respuestas (snapshot)
+├── prototipo/
+│   └── index.html               # Prototipo navegable: panel admin + panel estudiante (sin servidor)
+└── src/                         # Versión de producción (pendiente de implementar)
+    ├── app/
+    │   ├── login/               # Login único; redirige según user.role
+    │   ├── admin/               # Solo ADMIN
+    │   │   ├── page.tsx         # Dashboard de simulacros
+    │   │   ├── simulacro/[id]/  # Constructor: datos generales, preguntas, carga masiva
+    │   │   └── resultados/[id]/ # Resultados globales por simulacro
+    │   └── estudiante/          # Solo STUDENT
+    │       ├── page.tsx         # Dashboard: puntaje global, catálogo publicado, ranking, historial
+    │       ├── presentar/[id]/  # Prueba con temporizador y autoguardado
+    │       └── resultado/[id]/  # Revisión, desglose por componentes y recomendación
+    ├── api/                     # Endpoints REST (auth, exams, questions, attempts, ranking)
+    ├── lib/
+    │   ├── auth.ts              # Hash de contraseñas (bcrypt) y sesiones
+    │   ├── rbac.ts              # Middleware de roles para /admin y /estudiante
+    │   ├── db.ts                # Cliente Prisma
+    │   ├── scoring.ts           # Cálculo de puntajes y desglose por subcomponente
+    │   ├── recommendation.ts    # Recomendación según el subcomponente más bajo
+    │   ├── mailer.ts            # Envío del resumen por correo al terminar el intento
+    │   └── importers/           # Lectura de carga masiva CSV (csv-parse) y JSON
+    └── middleware.ts            # Protección de rutas por rol
+```
+
+## Reglas clave
+
+- **Estados del simulacro:** `DRAFT` (borrador) y `PUBLISHED`. El estudiante solo ve los publicados.
+- **Integridad del historial:** cada intento guarda una copia de las preguntas y respuestas (`attempt_answers`). Editar una pregunta después no altera los puntajes anteriores.
+- **Retroalimentación obligatoria:** toda pregunta exige una explicación.
+- **Contraseña inicial del estudiante:** se guarda solo el hash del celular y se marca `must_change_password`.
+
+## Ejecutar el prototipo
+
+Abrir `prototipo/index.html` en el navegador. Credenciales de prueba:
+
+- Administrador: creado con el script `seed-admin.js` (no se publican contraseñas)
+- Estudiante: `ana@demo.com` / `3001234567`
+
+## Ejecutar el esquema
+
+```bash
+npm install prisma @prisma/client
+export DATABASE_URL="postgresql://usuario:clave@localhost:5432/icfes"
+npx prisma migrate dev --name init
+```
+
+## Pendiente para producción
+
+- Endpoints y middleware de sesión (el prototipo solo simula el backend).
+- Hash real con bcrypt y cambio obligatorio de contraseña inicial.
+- Subida de imágenes para preguntas (hoy el prototipo acepta una URL).
+- Envío real de correos (SMTP o servicio transaccional).
+- Importación CSV con parser robusto (los campos pueden contener comas o saltos de línea).
+
 </script>
 </body>
 </html>

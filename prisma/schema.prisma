@@ -1,1 +1,146 @@
+// Esquema de la plataforma de simulacros tipo ICFES (Saber 11)
+// Motor: PostgreSQL. Migrar con: npx prisma migrate dev --name init
 
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Usuarios y roles ----------
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  email              String    @unique
+  name               String
+  role               Role
+  // Estudiantes: hash (bcrypt) del celular como contraseña inicial.
+  // Administradores: hash de su contraseña segura.
+  passwordHash       String    @map("password_hash")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  createdExams Exam[]    @relation("ExamCreator")
+  attempts     Attempt[]
+
+  @@map("users")
+}
+
+// ---------- Contenido: áreas, subcomponentes, simulacros y preguntas ----------
+
+enum ExamStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Exam {
+  id           Int        @id @default(autoincrement())
+  title        String
+  description  String?    @db.Text
+  timeLimitMin Int        @map("time_limit_min")
+  status       ExamStatus @default(DRAFT)
+  createdById  Int        @map("created_by_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  createdBy User       @relation("ExamCreator", fields: [createdById], references: [id])
+  questions Question[]
+  attempts  Attempt[]
+
+  @@index([status])
+  @@map("exams")
+}
+
+model Area {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique // p. ej. "Ciencias Naturales", "Matemáticas"
+  subcomponents Subcomponent[]
+  questions     Question[]
+
+  @@map("areas")
+}
+
+model Subcomponent {
+  id        Int        @id @default(autoincrement())
+  name      String     // p. ej. "Química", "Física", "Biología"
+  areaId    Int        @map("area_id")
+  area      Area       @relation(fields: [areaId], references: [id])
+  questions Question[]
+
+  @@unique([areaId, name])
+  @@map("subcomponents")
+}
+
+model Question {
+  id              Int     @id @default(autoincrement())
+  examId          Int     @map("exam_id")
+  position        Int
+  statement       String  @db.Text
+  imageUrl        String? @map("image_url")
+  options         String[] // exactamente 4 opciones (A, B, C, D), validado en la aplicación
+  correctIndex    Int     @map("correct_index") // 0 = A ... 3 = D
+  explanation     String  @db.Text // obligatoria: retroalimentación del administrador
+  areaId          Int     @map("area_id")
+  subcomponentId  Int     @map("subcomponent_id")
+
+  exam           Exam            @relation(fields: [examId], references: [id], onDelete: Cascade)
+  area           Area            @relation(fields: [areaId], references: [id])
+  subcomponent   Subcomponent    @relation(fields: [subcomponentId], references: [id])
+  attemptAnswers AttemptAnswer[]
+
+  @@unique([examId, position])
+  @@map("questions")
+}
+
+// ---------- Intentos y respuestas ----------
+
+model Attempt {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @map("user_id")
+  examId         Int       @map("exam_id")
+  score          Int       // porcentaje 0-100 (redondeado)
+  correctCount   Int       @map("correct_count")
+  totalQuestions Int       @map("total_questions")
+  startedAt      DateTime  @map("started_at")
+  submittedAt    DateTime? @map("submitted_at")
+  emailSentAt    DateTime? @map("email_sent_at")
+
+  user    User            @relation(fields: [userId], references: [id])
+  exam    Exam            @relation(fields: [examId], references: [id])
+  answers AttemptAnswer[]
+
+  @@index([examId])
+  @@index([userId])
+  @@map("attempts")
+}
+
+// Copia (snapshot) de cada pregunta tal como se presentó en el intento.
+// Si el administrador edita o borra la pregunta después, el historial no cambia.
+model AttemptAnswer {
+  id               Int     @id @default(autoincrement())
+  attemptId        Int     @map("attempt_id")
+  questionId       Int?    @map("question_id") // referencia viva, nula si la pregunta se borró
+  position         Int
+  statement        String  @db.Text
+  options          String[]
+  correctIndex     Int     @map("correct_index")
+  explanation      String  @db.Text
+  areaName         String  @map("area_name")
+  subcomponentName String  @map("subcomponent_name")
+  selectedIndex    Int?    @map("selected_index") // null = sin responder
+  isCorrect        Boolean @map("is_correct")
+
+  attempt  Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([attemptId])
+  @@map("attempt_answers")
+}

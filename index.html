@@ -133,7 +133,8 @@ function renderUser() {
     : "";
 }
 
-function logout() {
+async function logout() {
+  await fetch("/api/logout", { method: "POST" }).catch(() => {});
   session = null;
   drafts = {};
   go("/login");
@@ -152,20 +153,33 @@ function renderLogin(app) {
       <input id="pw" type="password" autocomplete="current-password">
       <div id="lerr" class="err"></div>
       <button class="primary" onclick="login()" style="width:100%">Entrar</button>
-      <p class="muted" style="margin-top:16px">
-        Demo administrador: admin@demo.com / admin123<br>
-        Demo estudiante: ana@demo.com / 3001234567
       </p>
     </div>`;
 }
 
-function login() {
+async function login() {
   const email = $("#em").value.trim().toLowerCase();
-  const pw = $("#pw").value;
-  const u = db.users.find(x => x.email === email && x.password === pw);
-  if (!u) return ($("#lerr").textContent = "Correo o contraseña incorrectos.");
-  session = { id: u.id, email: u.email, name: u.name, role: u.role, mustChangePassword: u.mustChangePassword };
-  go(u.role === "ADMIN" ? "/admin" : "/estudiante");
+  const password = $("#pw").value;
+  $("#lerr").textContent = "";
+
+  try {
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      $("#lerr").textContent = data.error || "No se pudo iniciar sesión.";
+      return;
+    }
+
+    session = await res.json();
+    go(homeFor(session));
+  } catch {
+    $("#lerr").textContent = "Sin conexión con el servidor.";
+  }
 }
 
 /* ==========================================================================
@@ -600,8 +614,16 @@ function renderResult(app, attemptId) {
 /* ==========================================================================
    ARRANQUE
    ========================================================================== */
-window.addEventListener("hashchange", route);
-route();
+async function boot() {
+    try {
+        const res = await fetch("/api/me");
+        if (res.ok) session = await res.json();
+    } catch {}
+
+    window.addEventListener("hashchange", route);
+    route();
+}
+boot();
 </script>
 </body>
 </html>

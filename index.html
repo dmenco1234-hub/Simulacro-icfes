@@ -30,6 +30,7 @@ body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-s
 .user-chip small{display:block;color:var(--muted);font-size:12px}
 .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#c084fc,#f0abfc);color:#fff;display:grid;place-items:center;font-weight:700}
 main{padding:28px 32px 60px;max-width:1120px}
+img,svg{max-width:100%;height:auto}
 .eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--primary);text-transform:uppercase}
 h2{font-size:28px;margin:6px 0 8px;letter-spacing:-.02em}
 h3{margin:0 0 8px;font-size:18px}
@@ -79,6 +80,22 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06
   .topbar{padding:14px 16px}
   main{padding:20px 16px 48px}
   .two{grid-template-columns:1fr}
+  .crumb{display:none}
+  .user-chip small{display:none}
+  .topbar{flex-wrap:wrap;padding:12px 16px;position:static}
+  .sidebar{position:sticky;top:0;z-index:6}
+  .card{padding:16px;border-radius:18px;overflow-x:auto}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{font-size:26px}
+  .stat small{font-size:13px}
+  h2{font-size:21px}
+  th,td{padding:8px 6px;font-size:13px}
+  button.primary,button.ghost{padding:9px 12px;font-size:14px}
+  .head{gap:8px}
+  .item{padding:12px}
+  input,select,textarea{font-size:16px}
+  .nav button{width:36px;height:36px}
+  .opt{padding:10px 12px}
 }
 </style>
 </head>
@@ -96,87 +113,67 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06
 
 <script>
 /* ==========================================================================
-   PROTOTIPO FRONTEND. Los datos viven en memoria; en la versión real cada
-   acción llama a la API (/api/...) y la base de datos es PostgreSQL (schema.prisma).
+   APLICACIÓN. Los datos viven en el servidor (/api) y se guardan en Neon.
    ========================================================================== */
-
-// Catálogo de áreas y subcomponentes (tabla areas / subcomponents)
-const AREAS = {
-  "Ciencias Naturales": ["Química", "Física", "Biología", "Biología/Ciencia y tecnología"],
-  "Matemáticas": ["Álgebra", "Geometría", "Estadística"]
-};
-
-// Datos de ejemplo
-const db = {
-  users: [
-    { id: 1, email: "admin@demo.com", name: "Administrador", role: "ADMIN", mustChangePassword: false },
-    { id: 2, email: "ana@demo.com", celular: "3001234567", name: "Ana", role: "STUDENT", mustChangePassword: true },
-    { id: 3, email: "luis@demo.com", celular: "3109876543", name: "Luis", role: "STUDENT", mustChangePassword: false }
-  ],
-  exams: [
-    {
-      id: 1, title: "Simulacro Saber 11 #1", description: "Práctica general de Ciencias y Matemáticas",
-      timeLimitMin: 10, status: "PUBLISHED",
-      questions: [
-        { id: 101, statement: "¿Cuál es el símbolo químico del sodio?", imageUrl: null, options: ["So", "Sd", "Na", "Nz"], correct: 2, area: "Ciencias Naturales", sub: "Química", explanation: "El sodio se representa con Na, abreviatura de su nombre latino natrium." },
-        { id: 102, statement: "Un objeto se mueve a 10 m/s durante 5 s. ¿Qué distancia recorre?", imageUrl: null, options: ["2 m", "15 m", "50 m", "500 m"], correct: 2, area: "Ciencias Naturales", sub: "Física", explanation: "d = v · t = 10 × 5 = 50 m." },
-        { id: 103, statement: "¿Cuál es la unidad básica de la vida?", imageUrl: null, options: ["Órgano", "Tejido", "Célula", "Átomo"], correct: 2, area: "Ciencias Naturales", sub: "Biología", explanation: "La célula es la unidad estructural y funcional de los seres vivos." },
-        { id: 104, statement: "Si 3x + 2 = 11, ¿cuánto vale x?", imageUrl: null, options: ["2", "3", "4", "5"], correct: 1, area: "Matemáticas", sub: "Álgebra", explanation: "3x = 9, por tanto x = 3." },
-        { id: 105, statement: "¿Cuál es el área de un triángulo de base 6 y altura 4?", imageUrl: null, options: ["10", "12", "24", "20"], correct: 1, area: "Matemáticas", sub: "Geometría", explanation: "A = (b · h) / 2 = (6 · 4) / 2 = 12." }
-      ]
-    },
-    { id: 2, title: "Simulacro en construcción", description: "Borrador", timeLimitMin: 30, status: "DRAFT", questions: [] }
-  ],
-  attempts: []
-};
-
-let session = null;        // { id, email, name, role }
-let timerId = null;
-let drafts = {};           // respuestas en progreso (autoguardado) por examId
-let nextId = 1000;
-
-/* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LETTERS = ["A", "B", "C", "D"];
-const go = path => { location.hash = "#" + path; };
+const go = p => { location.hash = "#" + p; };
 const colorFor = p => p >= 70 ? "var(--green)" : p >= 50 ? "var(--orange)" : "var(--red)";
-const sendEmail = (to, subject, body) => console.log(`[correo simulado] Para: ${to}\nAsunto: ${subject}\n${body}`);
-
-/* ---------- Enrutador con control de acceso (RBAC) ---------- */
-function route() {
-  clearInterval(timerId);
-  const parts = (location.hash.slice(1) || "/login").split("/").filter(Boolean);
-  const section = parts[0];
-
-  if (!session && section !== "login" && section !== "docs") return go("/login");
-  if (session && section === "login") return go(homeFor(session));
-  if (session && session.mustChangePassword && section !== "cambiar-clave") return go("/cambiar-clave");
-  if (session && section === "admin" && session.role !== "ADMIN") return go("/estudiante");
-  if (session && section === "estudiante" && session.role !== "STUDENT") return go("/admin");
-
-  renderUser();
-  const app = $("#app");
-  if (section === "docs") return renderDocs(app);
-  if (section === "cambiar-clave") return renderChangePassword(app);
-  if (section === "login") return renderLogin(app);
-  if (section === "admin") {
-    if (parts[1] === "estudiantes") return renderStudents(app);
-    if (parts[1] === "categorias") return renderCategories(app);
-    if (parts[1] === "simulacro") return renderEditor(app, parts[2]);
-    if (parts[1] === "resultados") return renderAdminResults(app, parts[2]);
-    return renderAdminDash(app);
+const shuffle = arr => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  if (section === "estudiante") {
-    if (parts[1] === "resultados") return renderMyResults(app);
-    if (parts[1] === "presentar") return renderTake(app, +parts[2]);
-    if (parts[1] === "resultado") return renderResult(app, +parts[2]);
-    return renderStudentDash(app);
-  }
-  go("/login");
+  return a;
+};
+
+let session = null, timerId = null, drafts = {};
+let scrollTarget = null;
+let AREAS = {}, AREA_IDS = {}, AREA_USAGE = {};
+
+// Los errores no capturados se muestran como aviso
+window.addEventListener("unhandledrejection", e => alert(e.reason?.message || "Ocurrió un error."));
+
+async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch("/api" + path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Error del servidor.");
+  return data;
 }
 
-function renderUser() {
+const homeFor = s => s.role === "ADMIN" ? "/admin" : s.mustChangePassword ? "/cambiar-clave" : "/estudiante";
+
+const MENUS = {
+  ADMIN: [
+    ["Simulacros", "#/admin", "▤"],
+    ["Estudiantes", "#/admin/estudiantes", "◎"],
+    ["Categorías", "#/admin/categorias", "✧"]
+  ],
+  STUDENT: [
+    ["Inicio", "#/estudiante", "⌂"],
+    ["Simulacros", "#/estudiante", "▤", "catalogo"],
+    ["Mis resultados", "#/estudiante/resultados", "≡"],
+    ["Ranking", "#/estudiante", "♛", "ranking"],
+    ["Mis insignias", null, "✧"],
+    ["Anuncios", null, "◇"]
+  ]
+};
+
+function openSection(id) {
+  if (location.hash !== "#/estudiante") {
+    scrollTarget = id;
+    return go("/estudiante");
+  }
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
+function renderShell() {
   const sec = (location.hash.slice(1) || "/login").split("/").filter(Boolean)[0] || "login";
   const cur = location.hash || "#/login";
   const items = session ? MENUS[session.role] : [];
@@ -198,19 +195,50 @@ function renderUser() {
     : "";
 }
 
-// A dónde debe ir cada usuario después de entrar
-const homeFor = s => s.role === "ADMIN" ? "/admin" : s.mustChangePassword ? "/cambiar-clave" : "/estudiante";
+/* ---------- Enrutador ---------- */
 
-async function logout() {
-  await fetch("/api/logout", { method: "POST" }).catch(() => {});
-  session = null;
-  drafts = {};
+async function route() {
+  clearInterval(timerId);
+  try {
+    await dispatch();
+  } catch (e) {
+    $("#app").innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p><button class="ghost" onclick="go('/login')">Volver</button></div>`;
+  }
+}
+
+async function dispatch() {
+  const parts = (location.hash.slice(1) || "/login").split("/").filter(Boolean);
+  const sec = parts[0] || "login";
+  if (!session && !["login", "docs"].includes(sec)) return go("/login");
+  if (session && sec === "login") return go(homeFor(session));
+  if (session && session.mustChangePassword && sec !== "cambiar-clave") return go("/cambiar-clave");
+  if (session && sec === "admin" && session.role !== "ADMIN") return go("/estudiante");
+  if (session && sec === "estudiante" && session.role !== "STUDENT") return go("/admin");
+
+  renderShell();
+  const app = $("#app");
+  if (sec === "docs") return renderDocs(app);
+  if (sec === "login") return renderLogin(app);
+  if (sec === "cambiar-clave") return renderChangePassword(app);
+  if (sec === "admin") {
+    await loadAreas();
+    if (parts[1] === "simulacro") return renderEditor(app, parts[2]);
+    if (parts[1] === "resultados") return renderAdminResults(app, parts[2]);
+    if (parts[1] === "estudiantes") return renderStudents(app);
+    if (parts[1] === "categorias") return renderCategories(app);
+    return renderAdminDash(app);
+  }
+  if (sec === "estudiante") {
+    if (parts[1] === "presentar") return renderTake(app, parts[2]);
+    if (parts[1] === "resultado") return renderResult(app, parts[2]);
+    if (parts[1] === "resultados") return renderMyResults(app);
+    return renderStudentDash(app);
+  }
   go("/login");
 }
 
-/* ==========================================================================
-   LOGIN (un solo formulario; el campo role decide la redirección)
-   ========================================================================== */
+/* ---------- Sesión ---------- */
+
 function renderLogin(app) {
   app.innerHTML = `
     <div class="card" style="max-width:380px;margin:40px auto">
@@ -221,7 +249,6 @@ function renderLogin(app) {
       <input id="pw" type="password" autocomplete="current-password">
       <div id="lerr" class="err"></div>
       <button class="primary" onclick="login()" style="width:100%">Entrar</button>
-      
     </div>`;
 }
 
@@ -230,78 +257,177 @@ async function login() {
   const password = $("#pw").value;
   $("#lerr").textContent = "";
   try {
-    const res = await fetch("/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      return ($("#lerr").textContent = data.error || "No se pudo iniciar sesión.");
-    }
-    session = await res.json();
+    session = await api("/login", { method: "POST", body: { email, password } });
     go(homeFor(session));
-  } catch {
-    $("#lerr").textContent = "Sin conexión con el servidor.";
+  } catch (e) {
+    $("#lerr").textContent = e.message;
   }
 }
 
-/* ==========================================================================
-   PANEL ADMINISTRADOR
-   ========================================================================== */
-function renderAdminDash(app) {
-  const rows = db.exams.map(e => {
-    const respondieron = new Set(db.attempts.filter(a => a.examId === e.id).map(a => a.userId)).size;
-    return `<tr>
-      <td>${esc(e.title)}</td>
-      <td><span class="badge ${e.status}">${e.status === "PUBLISHED" ? "Publicado" : "Borrador"}</span></td>
-      <td>${e.questions.length}</td>
-      <td>${respondieron}</td>
-      <td>
-        <button class="ghost" onclick="go('/admin/simulacro/${e.id}')">Editar</button>
-        <button class="ghost" onclick="togglePublish(${e.id})">${e.status === "PUBLISHED" ? "Despublicar" : "Publicar"}</button>
-        <button class="ghost" onclick="go('/admin/resultados/${e.id}')">Resultados</button>
-      </td></tr>`;
-  }).join("");
+async function logout() {
+  await api("/logout", { method: "POST" }).catch(() => {});
+  session = null;
+  drafts = {};
+  go("/login");
+}
+
+function renderChangePassword(app) {
+  app.innerHTML = `
+    <div class="card" style="max-width:380px;margin:40px auto">
+      <h2>Crea tu nueva contraseña</h2>
+      <p class="muted">Por seguridad, reemplaza tu contraseña inicial antes de continuar.</p>
+      <label class="f">Nueva contraseña (mínimo 8 caracteres)</label>
+      <input id="np" type="password" autocomplete="new-password">
+      <label class="f">Confirmar contraseña</label>
+      <input id="np2" type="password" autocomplete="new-password">
+      <div class="err" id="perr"></div>
+      <button class="primary" onclick="changePassword()" style="width:100%">Guardar y continuar</button>
+    </div>`;
+}
+
+async function changePassword() {
+  const p = $("#np").value;
+  if (p !== $("#np2").value) return ($("#perr").textContent = "Las contraseñas no coinciden.");
+  try {
+    await api("/me/password", { method: "POST", body: { password: p } });
+    session.mustChangePassword = false;
+    go("/estudiante");
+  } catch (e) {
+    $("#perr").textContent = e.message;
+  }
+}
+
+/* ---------- Categorías ---------- */
+
+async function loadAreas() {
+  const list = await api("/areas");
+  AREAS = {}; AREA_IDS = {}; AREA_USAGE = {};
+  list.forEach(a => {
+    AREAS[a.name] = a.subcomponents.map(s => s.name);
+    AREA_IDS[a.name] = { id: a.id, subs: Object.fromEntries(a.subcomponents.map(s => [s.name, s.id])) };
+    AREA_USAGE[a.name] = a.questionCount;
+    a.subcomponents.forEach(s => { AREA_USAGE[a.name + "||" + s.name] = s.questionCount; });
+  });
+}
+
+function usageOf(area, sub) {
+  return sub === undefined ? (AREA_USAGE[area] || 0) : (AREA_USAGE[area + "||" + sub] || 0);
+}
+
+function renderCategories(app) {
+  const bloques = Object.entries(AREAS).map(([area, subs], ai) => `
+    <div class="row" style="border-top:1px solid var(--border);padding-top:12px">
+      <div class="head">
+        <strong>${esc(area)}</strong>
+        <button class="ghost" onclick="delArea(${ai})">Eliminar área</button>
+      </div>
+      <div class="muted">Preguntas en esta área: ${usageOf(area)}</div>
+      <ul style="margin:8px 0">
+        ${subs.map((s, si) => `
+          <li style="margin:4px 0">${esc(s)} <span class="muted">(${usageOf(area, s)} preguntas)</span>
+            <button class="ghost" style="padding:2px 8px" onclick="delSub(${ai},${si})">✕</button>
+          </li>`).join("") || `<li class="muted">Sin subcomponentes.</li>`}
+      </ul>
+    </div>`).join("") || `<p class="muted">Aún no hay áreas.</p>`;
 
   app.innerHTML = `
-    <div class="head"><h2>Simulacros</h2><button class="primary" onclick="newExam()">+ Nuevo simulacro</button></div>
+    <div class="head"><div><div class="eyebrow">Administrador</div><h2>Categorías de preguntas</h2></div><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
+    <div class="card">
+      <h3>Áreas y subcomponentes</h3>
+      <p class="muted">Estas categorías aparecen al crear preguntas. Solo se puede eliminar lo que no tenga preguntas asociadas.</p>
+      ${bloques}
+    </div>
+    <div class="card">
+      <h3>Nueva área</h3>
+      <label class="f">Nombre del área</label>
+      <input id="na" placeholder="Ej. Lectura crítica">
+      <button class="primary" onclick="addArea()">Agregar área</button>
+    </div>
+    <div class="card">
+      <h3>Nuevo subcomponente</h3>
+      <label class="f">Área</label>
+      <select id="nsa">${Object.keys(AREAS).map(a => `<option>${esc(a)}</option>`).join("")}</select>
+      <label class="f">Nombre del subcomponente</label>
+      <input id="ns" placeholder="Ej. Inferencia local">
+      <div class="err" id="caterr"></div>
+      <button class="primary" onclick="addSub()">Agregar subcomponente</button>
+    </div>`;
+}
+
+async function addArea() {
+  const name = $("#na").value.trim();
+  if (!name) return ($("#caterr").textContent = "Escribe el nombre del área.");
+  await api("/areas", { method: "POST", body: { name } });
+  route();
+}
+
+async function addSub() {
+  const area = $("#nsa").value;
+  const name = $("#ns").value.trim();
+  if (!area) return ($("#caterr").textContent = "Primero crea un área.");
+  if (!name) return ($("#caterr").textContent = "Escribe el nombre del subcomponente.");
+  await api("/subcomponents", { method: "POST", body: { areaId: AREA_IDS[area].id, name } });
+  route();
+}
+
+async function delArea(ai) {
+  const area = Object.keys(AREAS)[ai];
+  if (!confirm(`¿Eliminar el área "${area}" y sus subcomponentes?`)) return;
+  await api(`/areas/${AREA_IDS[area].id}`, { method: "DELETE" });
+  route();
+}
+
+async function delSub(ai, si) {
+  const area = Object.keys(AREAS)[ai];
+  const sub = AREAS[area][si];
+  await api(`/subcomponents/${AREA_IDS[area].subs[sub]}`, { method: "DELETE" });
+  route();
+}
+
+/* ---------- Panel administrador: simulacros ---------- */
+
+async function renderAdminDash(app) {
+  const exams = await api("/exams");
+  const rows = exams.map(e => `<tr>
+    <td>${esc(e.title)}</td>
+    <td><span class="badge ${e.status}">${e.status === "PUBLISHED" ? "Publicado" : "Borrador"}</span></td>
+    <td>${e.questionCount}</td>
+    <td>${e.attemptCount}</td>
+    <td>
+      <button class="ghost" onclick="go('/admin/simulacro/${e.id}')">Editar</button>
+      <button class="ghost" onclick="togglePublish(${e.id}, '${e.status}')">${e.status === "PUBLISHED" ? "Despublicar" : "Publicar"}</button>
+      <button class="ghost" onclick="go('/admin/resultados/${e.id}')">Resultados</button>
+    </td></tr>`).join("") || `<tr><td colspan="5" class="muted">Aún no hay simulacros.</td></tr>`;
+  app.innerHTML = `
+    <div class="head"><div><div class="eyebrow">Administrador</div><h2>Simulacros</h2></div><button class="primary" onclick="newExam()">+ Nuevo simulacro</button></div>
     <div class="card"><table>
-      <tr><th>Título</th><th>Estado</th><th>Preguntas</th><th>Estudiantes que respondieron</th><th></th></tr>
+      <tr><th>Título</th><th>Estado</th><th>Preguntas</th><th>Intentos</th><th></th></tr>
       ${rows}
     </table></div>`;
 }
 
-function newExam() {
-  const e = { id: nextId++, title: "Nuevo simulacro", description: "", timeLimitMin: 60, status: "DRAFT", questions: [] };
-  db.exams.push(e);
-  go(`/admin/simulacro/${e.id}`);
+async function newExam() {
+  const { id } = await api("/exams", { method: "POST", body: { title: "Nuevo simulacro", timeLimitMin: 60 } });
+  go(`/admin/simulacro/${id}`);
 }
 
-function togglePublish(id) {
-  const e = db.exams.find(x => x.id === id);
-  if (e.status === "PUBLISHED") e.status = "DRAFT";
-  else if (e.questions.length === 0) return alert("Agrega al menos una pregunta antes de publicar.");
-  else e.status = "PUBLISHED";
+async function togglePublish(id, status) {
+  await api(`/exams/${id}`, { method: "PUT", body: { status: status === "PUBLISHED" ? "DRAFT" : "PUBLISHED" } });
   route();
 }
 
-function renderEditor(app, id) {
-  const e = db.exams.find(x => x.id == id);
-  if (!e) return (app.innerHTML = "<p>Simulacro no encontrado.</p>");
-
-  const areaOpts = Object.keys(AREAS).map(a => `<option>${esc(a)}</option>`).join("");
+async function renderEditor(app, id) {
+  const e = await api(`/exams/${id}`);
   const qs = e.questions.map((q, i) => `
     <div class="row">
       <strong>${i + 1}. ${esc(q.statement)}</strong>
-      <div class="muted">${esc(q.area)} → ${esc(q.sub)} · Respuesta correcta: ${LETTERS[q.correct]}</div>
+      <div class="muted">${esc(q.area)} → ${esc(q.sub)} · Correcta: ${LETTERS[q.correctIndex]}</div>
       <div class="muted">Explicación: ${esc(q.explanation)}</div>
-      <button class="ghost" style="margin-top:6px" onclick="delQ(${e.id},${i})">Eliminar</button>
+      <button class="ghost" style="margin-top:6px" onclick="delQ(${q.id})">Eliminar</button>
     </div>`).join("") || `<p class="muted">Aún no hay preguntas.</p>`;
 
   app.innerHTML = `
     <div class="head"><h2>Editar simulacro</h2><button class="ghost" onclick="go('/admin')">← Volver</button></div>
-
     <div class="card">
       <label class="f">Título</label>
       <input id="t" value="${esc(e.title)}">
@@ -314,14 +440,10 @@ function renderEditor(app, id) {
         <option value="DRAFT" ${e.status === "DRAFT" ? "selected" : ""}>Borrador</option>
         <option value="PUBLISHED" ${e.status === "PUBLISHED" ? "selected" : ""}>Publicado</option>
       </select>
+      <div class="err" id="serr"></div>
       <button class="primary" onclick="saveExam(${e.id})">Guardar datos</button>
     </div>
-
-    <div class="card">
-      <h3>Preguntas (${e.questions.length})</h3>
-      ${qs}
-    </div>
-
+    <div class="card"><h3>Preguntas (${e.questions.length})</h3>${qs}</div>
     <div class="card">
       <h3>Agregar pregunta</h3>
       <label class="f">Enunciado</label>
@@ -332,14 +454,13 @@ function renderEditor(app, id) {
       <label class="f">Respuesta correcta</label>
       <select id="qc">${LETTERS.map((l, i) => `<option value="${i}">${l}</option>`).join("")}</select>
       <label class="f">Área</label>
-      <select id="qa" onchange="fillSubs()">${areaOpts}</select>
+      <select id="qa" onchange="fillSubs()">${Object.keys(AREAS).map(a => `<option>${esc(a)}</option>`).join("")}</select>
       <label class="f">Subcomponente</label>
       <select id="qsub"></select>
       <label class="f">Explicación / retroalimentación (obligatoria)</label>
       <textarea id="qe" rows="2"></textarea>
       <div class="err" id="qerr"></div>
       <button class="primary" onclick="addQ(${e.id})">Agregar pregunta</button>
-
       <hr style="margin:20px 0;border:0;border-top:1px solid var(--border)">
       <h4>Carga masiva (JSON)</h4>
       <p class="muted">Arreglo de objetos con: statement, options (4), correct (0-3), area, sub, explanation, imageUrl (opcional).</p>
@@ -353,103 +474,77 @@ function fillSubs() {
   $("#qsub").innerHTML = (AREAS[a] || []).map(s => `<option>${esc(s)}</option>`).join("");
 }
 
-function saveExam(id) {
-  const e = db.exams.find(x => x.id == id);
-  const title = $("#t").value.trim();
-  const status = $("#st").value;
-  if (!title) return alert("El título es obligatorio.");
-  if (status === "PUBLISHED" && e.questions.length === 0) return alert("No puedes publicar un simulacro sin preguntas.");
-  Object.assign(e, {
-    title,
-    description: $("#d").value.trim(),
-    timeLimitMin: Math.max(1, +$("#tl").value || 1),
-    status
-  });
-  alert("Cambios guardados.");
-  route();
+async function saveExam(id) {
+  try {
+    await api(`/exams/${id}`, {
+      method: "PUT",
+      body: {
+        title: $("#t").value.trim(),
+        description: $("#d").value.trim(),
+        timeLimitMin: +$("#tl").value || 1,
+        status: $("#st").value,
+      },
+    });
+    alert("Cambios guardados.");
+    route();
+  } catch (e) {
+    $("#serr").textContent = e.message;
+  }
 }
 
-function validateQ(q) {
-  if (!q.statement) return "Falta el enunciado.";
-  if (q.options.length !== 4 || q.options.some(o => !o)) return "Completa las 4 opciones.";
-  if (!q.explanation) return "La explicación es obligatoria.";
-  if (!AREAS[q.area] || !AREAS[q.area].includes(q.sub)) return "Área o subcomponente inválidos.";
-  return null;
-}
-
-function addQ(id) {
-  const e = db.exams.find(x => x.id == id);
+async function addQ(examId) {
   const q = {
-    id: nextId++,
     statement: $("#qs").value.trim(),
     imageUrl: $("#qimg").value.trim() || null,
     options: [0, 1, 2, 3].map(i => $("#o" + i).value.trim()),
-    correct: +$("#qc").value,
+    correctIndex: +$("#qc").value,
     area: $("#qa").value,
     sub: $("#qsub").value,
-    explanation: $("#qe").value.trim()
+    explanation: $("#qe").value.trim(),
   };
-  const err = validateQ(q);
-  if (err) return ($("#qerr").textContent = err);
-  e.questions.push(q);
-  route();
+  try {
+    const res = await api(`/exams/${examId}/questions`, { method: "POST", body: [q] });
+    if (res.errors.length) return ($("#qerr").textContent = res.errors[0]);
+    route();
+  } catch (e) {
+    $("#qerr").textContent = e.message;
+  }
 }
 
-function delQ(examId, i) {
+async function delQ(qid) {
   if (!confirm("¿Eliminar esta pregunta?")) return;
-  db.exams.find(x => x.id === examId).questions.splice(i, 1);
+  await api(`/questions/${qid}`, { method: "DELETE" });
   route();
 }
 
-function importJSON(id, input) {
+function importJSON(examId, input) {
   const file = input.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
-      const arr = JSON.parse(reader.result);
-      if (!Array.isArray(arr)) throw new Error("El archivo debe contener un arreglo de preguntas.");
-      const e = db.exams.find(x => x.id == id);
-      let ok = 0;
-      const errores = [];
-      arr.forEach((r, i) => {
-        const q = {
-          id: nextId++,
-          statement: String(r.statement || "").trim(),
-          imageUrl: r.imageUrl || null,
-          options: Array.isArray(r.options) ? r.options.map(String) : [],
-          correct: Number(r.correct),
-          area: r.area,
-          sub: r.sub,
-          explanation: String(r.explanation || "").trim()
-        };
-        const err = validateQ(q) || (![0, 1, 2, 3].includes(q.correct) ? "correct debe ser 0-3." : null);
-        if (err) errores.push(`Fila ${i + 1}: ${err}`);
-        else { e.questions.push(q); ok++; }
-      });
-      alert(`${ok} preguntas importadas.` + (errores.length ? "\n" + errores.join("\n") : ""));
+      const rows = JSON.parse(reader.result);
+      if (!Array.isArray(rows)) throw new Error("El archivo debe contener un arreglo de preguntas.");
+      const res = await api(`/exams/${examId}/questions`, { method: "POST", body: rows });
+      alert(`${res.created} preguntas importadas.` + (res.errors.length ? "\n" + res.errors.join("\n") : ""));
       route();
-    } catch (err) {
-      alert("Error al leer el archivo: " + err.message);
+    } catch (e) {
+      alert("Error al importar: " + e.message);
     }
   };
   reader.readAsText(file);
 }
 
-function renderAdminResults(app, id) {
-  const e = db.exams.find(x => x.id == id);
-  if (!e) return (app.innerHTML = "<p>Simulacro no encontrado.</p>");
-  const list = db.attempts.filter(a => a.examId === e.id);
-  const avg = list.length ? Math.round(list.reduce((s, a) => s + a.score, 0) / list.length) : 0;
-  const rows = list.map(a => {
-    const u = db.users.find(x => x.id === a.userId);
-    return `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${a.score}%</td><td>${a.submittedAt}</td></tr>`;
-  }).join("") || `<tr><td colspan="4" class="muted">Aún no hay intentos.</td></tr>`;
-
+async function renderAdminResults(app, id) {
+  const r = await api(`/exams/${id}/results`);
+  const avg = r.attempts.length ? Math.round(r.attempts.reduce((s, a) => s + a.score, 0) / r.attempts.length) : 0;
+  const rows = r.attempts.map(a => `<tr>
+      <td>${esc(a.name)}</td><td>${esc(a.email)}</td><td>${a.score}%</td><td>${String(a.submittedAt).slice(0, 10)}</td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">Aún no hay intentos.</td></tr>`;
   app.innerHTML = `
-    <div class="head"><h2>Resultados: ${esc(e.title)}</h2><button class="ghost" onclick="go('/admin')">← Volver</button></div>
+    <div class="head"><div><div class="eyebrow">Resultados</div><h2>${esc(r.title)}</h2></div><button class="ghost" onclick="go('/admin')">← Volver</button></div>
     <div class="grid">
-      <div class="card"><div class="muted">Intentos</div><div class="stat">${list.length}</div></div>
+      <div class="card"><div class="muted">Intentos</div><div class="stat">${r.attempts.length}</div></div>
       <div class="card"><div class="muted">Promedio general</div><div class="stat">${avg}%</div></div>
     </div>
     <div class="card"><table>
@@ -457,22 +552,175 @@ function renderAdminResults(app, id) {
     </table></div>`;
 }
 
-/* ==========================================================================
-   PANEL ESTUDIANTE
-   ========================================================================== */
+/* ---------- Panel administrador: estudiantes ---------- */
+
+async function renderStudents(app) {
+  const list = await api("/students");
+  const rows = list.map(u => `<tr>
+      <td>${esc(u.name)}</td><td>${esc(u.email)}</td>
+      <td>${u.mustChangePassword ? '<span class="badge DRAFT">Debe cambiarla</span>' : '<span class="badge PUBLISHED">Activa</span>'}</td>
+      <td><button class="ghost" onclick="resetPw(${u.id})">Restablecer contraseña</button></td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">Aún no hay estudiantes.</td></tr>`;
+  app.innerHTML = `
+    <div class="head"><div><div class="eyebrow">Administrador</div><h2>Estudiantes</h2></div><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
+    <div class="card">
+      <h3>Agregar estudiante</h3>
+      <label class="f">Nombre</label><input id="sn">
+      <label class="f">Correo</label><input id="se" type="email">
+      <label class="f">Celular (10 dígitos; será su contraseña inicial)</label>
+      <input id="sc" inputmode="numeric" maxlength="10">
+      <div class="err" id="serr"></div>
+      <button class="primary" onclick="addStudent()">Agregar estudiante</button>
+      <hr style="margin:20px 0;border:0;border-top:1px solid var(--border)">
+      <h4>Carga masiva (JSON)</h4>
+      <p class="muted">Arreglo de objetos con: name, email, celular.</p>
+      <input type="file" accept=".json,application/json" onchange="importStudents(this)">
+    </div>
+    <div class="card"><table>
+      <tr><th>Nombre</th><th>Correo</th><th>Estado</th><th></th></tr>${rows}
+    </table></div>`;
+}
+
+async function addStudent() {
+  const row = { name: $("#sn").value.trim(), email: $("#se").value.trim(), celular: $("#sc").value.trim() };
+  try {
+    const res = await api("/students", { method: "POST", body: [row] });
+    if (res.errors.length) return ($("#serr").textContent = res.errors[0]);
+    alert(`Estudiante creado. Usuario: ${row.email}. Contraseña inicial: su celular.`);
+    route();
+  } catch (e) {
+    $("#serr").textContent = e.message;
+  }
+}
+
+function importStudents(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const rows = JSON.parse(reader.result);
+      if (!Array.isArray(rows)) throw new Error("El archivo debe contener un arreglo de estudiantes.");
+      const res = await api("/students", { method: "POST", body: rows });
+      alert(`${res.created} estudiantes creados.` + (res.errors.length ? "\n" + res.errors.join("\n") : ""));
+      route();
+    } catch (e) {
+      alert("Error al importar: " + e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function resetPw(id) {
+  if (!confirm("¿Restablecer la contraseña de este estudiante? Se generará una temporal.")) return;
+  const r = await api(`/students/${id}/reset`, { method: "POST" });
+  alert(`Contraseña temporal (cópiala ahora, no se volverá a mostrar):\n${r.tempPassword}`);
+  route();
+}
+
+/* ---------- Panel estudiante ---------- */
+
+async function renderStudentDash(app) {
+  const [exams, mine, rank] = await Promise.all([api("/exams"), api("/attempts/mine"), api("/ranking")]);
+  const mejor = mine.attempts.length ? Math.max(...mine.attempts.map(a => a.score)) : 0;
+  const promedio = mine.attempts.length ? Math.round(mine.attempts.reduce((s, a) => s + a.score, 0) / mine.attempts.length) : 0;
+
+  const barras = mine.materias.map(m => `
+    <div class="row">
+      <div class="head" style="font-size:14px;margin-bottom:6px"><strong>${esc(m.area)}</strong><strong>${m.percent}%</strong></div>
+      <div class="bar"><div style="width:${m.percent}%"></div></div>
+    </div>`).join("") || `<p class="muted">Presenta un simulacro para ver tu progreso por materia.</p>`;
+
+  const C = 2 * Math.PI * 52;
+  const ring = `<svg width="170" height="170" viewBox="0 0 120 120" style="margin:12px 0">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#f1ebfd" stroke-width="12"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"
+        stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - mejor / 100)}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#2e2458">${mejor}%</text>
+    </svg>`;
+
+  const catalogo = exams.map(e => `
+    <div class="item">
+      <div>
+        <strong>${esc(e.title)}</strong>
+        <div class="muted">${esc(e.description)} · ${e.timeLimitMin} min · ${e.questionCount} preguntas</div>
+      </div>
+      <button class="primary" onclick="go('/estudiante/presentar/${e.id}')">Presentar</button>
+    </div>`).join("") || `<p class="muted">No hay simulacros publicados por ahora.</p>`;
+
+  const ranking = rank.map((r, i) => {
+    const yo = r.userId === session.id ? ' style="font-weight:800;color:var(--primary)"' : "";
+    return `<tr${yo}><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.score}%</td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted">Sin datos aún.</td></tr>`;
+
+  const banner = session.mustChangePassword
+    ? `<div class="banner">Estás usando tu número de celular como contraseña inicial. Te recomendamos cambiarla pronto.</div>`
+    : "";
+
+  app.innerHTML = `
+    ${banner}
+    <div class="eyebrow">Panel del estudiante</div>
+    <h2>¡Hola, ${esc(session.name)}! <span style="color:var(--primary)">✦</span></h2>
+    <p class="muted">Este es tu espacio para avanzar hacia tu mejor puntaje.</p>
+
+    <div class="grid" style="margin-top:18px">
+      <div class="card"><div class="muted">Mejor puntaje</div><div class="stat">${mejor}<small>/100</small></div><div class="muted">Tu mejor resultado</div></div>
+      <div class="card"><div class="muted">Simulacros completados</div><div class="stat">${String(mine.attempts.length).padStart(2, "0")}</div><div class="muted">Evaluaciones finalizadas</div></div>
+      <div class="card"><div class="muted">Promedio general</div><div class="stat">${promedio}%</div><div class="muted">De todos tus intentos</div></div>
+    </div>
+
+    <div class="two">
+      <div class="card"><h3>Tu progreso por materia</h3><p class="muted">Promedio de tus simulacros.</p>${barras}</div>
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center">
+        <div class="muted" style="align-self:flex-start">Tu camino</div>
+        ${ring}
+        <div class="muted">Cada intento te acerca a tu meta.</div>
+      </div>
+    </div>
+
+    <div class="card" id="catalogo"><h3>Simulacros disponibles</h3>${catalogo}</div>
+    <div class="card" id="ranking"><h3>Ranking</h3><table>
+      <tr><th>#</th><th>Estudiante</th><th>Mejor puntaje</th></tr>${ranking}
+    </table></div>`;
+
+  if (scrollTarget) {
+    document.getElementById(scrollTarget)?.scrollIntoView({ behavior: "smooth" });
+    scrollTarget = null;
+  }
+}
+
+async function renderMyResults(app) {
+  const mine = await api("/attempts/mine");
+  const rows = mine.attempts.map(a => `<tr>
+      <td>${esc(a.examTitle)}</td><td>${String(a.submittedAt).slice(0, 10)}</td>
+      <td><span class="badge PUBLISHED">${a.score}%</span></td>
+      <td><button class="ghost" onclick="go('/estudiante/resultado/${a.id}')">Ver detalle</button></td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">Aún no has presentado simulacros.</td></tr>`;
+  app.innerHTML = `
+    <div class="eyebrow">Mis resultados</div>
+    <h2>Historial de simulacros</h2>
+    <div class="card"><table>
+      <tr><th>Simulacro</th><th>Fecha</th><th>Puntaje</th><th></th></tr>${rows}
+    </table></div>`;
+}
 
 /* ---------- Presentar simulacro ---------- */
-function renderTake(app, examId) {
-  const e = db.exams.find(x => x.id === examId && x.status === "PUBLISHED");
-  if (!e || e.questions.length === 0) return (app.innerHTML = `<p>Este simulacro no está disponible.</p>`);
 
-  if (!drafts[examId]) {
+async function renderTake(app, examId) {
+  let d = drafts[examId];
+  if (!d) {
+    const e = await api(`/exams/${examId}`);
+    if (e.questions.length === 0) return (app.innerHTML = `<p>Este simulacro no está disponible.</p>`);
     const orders = {};
     e.questions.forEach(q => { orders[q.id] = shuffle([0, 1, 2, 3]); });
-    drafts[examId] = { answers: {}, current: 0, deadline: Date.now() + e.timeLimitMin * 60000, orders };
+    const startedAt = Date.now();
+    d = drafts[examId] = { exam: e, answers: {}, orders, current: 0, startedAt, deadline: startedAt + e.timeLimitMin * 60000 };
   }
-  const d = drafts[examId];
+  const e = d.exam;
   const q = e.questions[d.current];
+  const ord = d.orders[q.id] || (d.orders[q.id] = shuffle([0, 1, 2, 3]));
 
   const nav = e.questions.map((x, i) => {
     const cls = [d.answers[x.id] !== undefined ? "answered" : "", i === d.current ? "current" : ""].join(" ");
@@ -488,11 +736,11 @@ function renderTake(app, examId) {
       <div class="muted">Pregunta ${d.current + 1} de ${e.questions.length} · ${esc(q.area)} / ${esc(q.sub)}</div>
       <p style="font-size:17px;line-height:1.5">${esc(q.statement)}</p>
       ${q.imageUrl ? `<img src="${esc(q.imageUrl)}" alt="" style="max-width:100%;border-radius:8px">` : ""}
-      ${d.orders[q.id].map((orig, pos) => `
-        <div class="opt ${d.answers[q.id] === orig ? "sel" : ""}" onclick="pick(${examId},${q.id},${orig})">
+      ${ord.map((orig, pos) => `
+        <div class="opt ${d.answers[q.id] === pos ? "sel" : ""}" onclick="pick(${examId},${q.id},${pos})">
           <strong>${LETTERS[pos]}.</strong> ${esc(q.options[orig])}
         </div>`).join("")}
-      <div class="muted" style="margin-top:8px">Progreso guardado automáticamente.</div>
+      <div class="muted" style="margin-top:8px">Progreso guardado en esta sesión.</div>
       <div class="nav">${nav}</div>
       <div class="head">
         <button class="ghost" ${d.current === 0 ? "disabled" : ""} onclick="goQ(${examId},${d.current - 1})">← Anterior</button>
@@ -503,8 +751,8 @@ function renderTake(app, examId) {
   startTimer(examId);
 }
 
-function pick(examId, qid, i) {
-  drafts[examId].answers[qid] = i;
+function pick(examId, qid, pos) {
+  drafts[examId].answers[qid] = pos;
   route();
 }
 
@@ -531,47 +779,29 @@ function startTimer(examId) {
   timerId = setInterval(tick, 1000);
 }
 
-function submitExam(examId, auto = false) {
-  const e = db.exams.find(x => x.id === examId);
+async function submitExam(examId, auto = false) {
   const d = drafts[examId];
+  if (!d) return;
   if (!auto && !confirm("¿Finalizar y enviar el simulacro? No podrás cambiar tus respuestas.")) return;
   clearInterval(timerId);
-
-  // Copia (snapshot) de cada pregunta y de la respuesta del estudiante
-  const answers = e.questions.map(q => {
-    const sel = d.answers[q.id];
-    const selected = sel === undefined ? null : sel;
-    return {
-      questionId: q.id, statement: q.statement, options: q.options, correct: q.correct,
-      selected, isCorrect: selected === q.correct, order: d.orders[q.id],
-      area: q.area, sub: q.sub, explanation: q.explanation
-    };
+  const answers = Object.keys(d.orders).map(qid => ({
+    questionId: Number(qid),
+    order: d.orders[qid],
+    selected: d.answers[qid] ?? null,
+  }));
+  const res = await api(`/exams/${examId}/attempts`, {
+    method: "POST",
+    body: { startedAt: d.startedAt, answers },
   });
-  const correctas = answers.filter(a => a.isCorrect).length;
-  const attempt = {
-    id: nextId++,
-    userId: session.id,
-    examId,
-    score: Math.round((correctas / e.questions.length) * 100),
-    submittedAt: new Date().toISOString().slice(0, 10),
-    answers
-  };
-  db.attempts.push(attempt);
   delete drafts[examId];
-
-  sendEmail(session.email, `Resultado: ${e.title}`,
-    `Tu puntaje es ${attempt.score}% (${correctas} de ${e.questions.length} correctas).`);
-  go(`/estudiante/resultado/${attempt.id}`);
+  go(`/estudiante/resultado/${res.id}`);
 }
 
-/* ---------- Resultados con retroalimentación y desglose ---------- */
-function renderResult(app, attemptId) {
-  const a = db.attempts.find(x => x.id === attemptId && x.userId === session.id);
-  if (!a) return (app.innerHTML = "<p>Resultado no encontrado.</p>");
-  const e = db.exams.find(x => x.id === a.examId);
-  const correctas = a.answers.filter(x => x.isCorrect).length;
+/* ---------- Resultado del estudiante ---------- */
 
-  // Agrupar por área y subcomponente
+async function renderResult(app, attemptId) {
+  const a = await api(`/attempts/${attemptId}`);
+
   const subs = {};
   a.answers.forEach(x => {
     const k = x.area + "||" + x.sub;
@@ -594,417 +824,34 @@ function renderResult(app, attemptId) {
       </div>`;
     }).join("")}`).join("");
 
-  const mas_debil = Object.values(subs)
-    .map(s => ({ ...s, p: s.ok / s.total }))
-    .sort((x, y) => x.p - y.p)[0];
-  const recomendacion = mas_debil
-    ? `Enfócate en repasar los conceptos básicos de <strong>${esc(mas_debil.sub)}</strong>.`
-    : "";
+  const debil = Object.values(subs).map(s => ({ ...s, p: s.ok / s.total })).sort((x, y) => x.p - y.p)[0];
+  const rec = debil ? `Enfócate en repasar los conceptos básicos de <strong>${esc(debil.sub)}</strong>.` : "";
 
   const revision = a.answers.map((x, i) => `
     <div class="opt ${x.isCorrect ? "ok" : "bad"}" style="cursor:default">
       <strong>${i + 1}. ${esc(x.statement)}</strong>
       <div class="muted" style="margin-top:6px">
-        Tu respuesta: ${x.selected === null ? "Sin responder" : shownLetter(x, x.selected) + ". " + esc(x.options[x.selected])}
-        · Correcta: ${shownLetter(x, x.correct)}. ${esc(x.options[x.correct])}
+        Tu respuesta: ${x.selectedIndex === null ? "Sin responder" : LETTERS[x.selectedIndex] + ". " + esc(x.options[x.selectedIndex])}
+        · Correcta: ${LETTERS[x.correctIndex]}. ${esc(x.options[x.correctIndex])}
       </div>
       <div style="margin-top:6px">${esc(x.explanation)}</div>
     </div>`).join("");
 
   app.innerHTML = `
-    <div class="head"><h2>Resultado: ${esc(e ? e.title : "Simulacro")}</h2>
+    <div class="head"><div><div class="eyebrow">Resultado</div><h2>${esc(a.examTitle)}</h2></div>
       <button class="ghost" onclick="go('/estudiante')">← Volver al panel</button></div>
     <div class="grid">
       <div class="card"><div class="muted">Puntaje</div><div class="stat">${a.score}%</div></div>
-      <div class="card"><div class="muted">Correctas</div><div class="stat">${correctas} / ${a.answers.length}</div></div>
+      <div class="card"><div class="muted">Correctas</div><div class="stat">${a.correctCount} / ${a.totalQuestions}</div></div>
     </div>
-    <p class="muted">Se envió un resumen a ${esc(session.email)} (correo simulado).</p>
-
     <div class="card"><h3>Desglose por componentes</h3>${desglose}</div>
-    ${recomendacion ? `<div class="rec">${recomendacion}</div>` : ""}
-
+    ${rec ? `<div class="rec">${rec}</div>` : ""}
     <h3 style="margin-top:24px">Revisión detallada</h3>
     ${revision}`;
 }
 
-/* ==========================================================================
-   ARRANQUE
-   ========================================================================== */
-/* ==========================================================================
-   GESTIÓN DE ESTUDIANTES (admin)
-   ========================================================================== */
-function maskCel(c) { return c ? c.slice(0, 3) + " ••• " + c.slice(-4) : "—"; }
-
-function validStudent(s) {
-  if (!s.name) return "Falta el nombre.";
-  if (!/^\S+@\S+\.\S+$/.test(s.email)) return "Correo inválido.";
-  if (db.users.some(u => u.email === s.email)) return "Ya existe un usuario con ese correo.";
-  if (!/^\d{10}$/.test(s.celular)) return "El celular debe tener 10 dígitos.";
-  return null;
-}
-
-function createStudent(s) {
-  db.users.push({
-    id: nextId++, name: s.name, email: s.email, celular: s.celular,
-    password: s.celular, role: "STUDENT", mustChangePassword: true
-  });
-}
-
-function renderStudents(app) {
-  const rows = db.users.filter(u => u.role === "STUDENT").map(u => `
-    <tr>
-      <td>${esc(u.name)}</td>
-      <td>${esc(u.email)}</td>
-      <td>${esc(maskCel(u.celular))}</td>
-      <td>${u.mustChangePassword
-        ? '<span class="badge DRAFT">Debe cambiarla</span>'
-        : '<span class="badge PUBLISHED">Activa</span>'}</td>
-      <td><button class="ghost" onclick="resetPw(${u.id})">Restablecer contraseña</button></td>
-    </tr>`).join("") || `<tr><td colspan="5" class="muted">Aún no hay estudiantes.</td></tr>`;
-
-  app.innerHTML = `
-    <div class="head"><h2>Estudiantes</h2><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
-
-    <div class="card">
-      <h3>Agregar estudiante</h3>
-      <label class="f">Nombre</label>
-      <input id="sn">
-      <label class="f">Correo</label>
-      <input id="se" type="email">
-      <label class="f">Celular (10 dígitos; será su contraseña inicial)</label>
-      <input id="sc" inputmode="numeric" maxlength="10">
-      <div class="err" id="serr"></div>
-      <button class="primary" onclick="addStudent()">Agregar estudiante</button>
-
-      <hr style="margin:20px 0;border:0;border-top:1px solid var(--border)">
-      <h4>Carga masiva (JSON)</h4>
-      <p class="muted">Arreglo de objetos con: name, email, celular.</p>
-      <input type="file" accept=".json,application/json" onchange="importStudents(this)">
-    </div>
-
-    <div class="card"><table>
-      <tr><th>Nombre</th><th>Correo</th><th>Celular</th><th>Estado</th><th></th></tr>
-      ${rows}
-    </table></div>`;
-}
-
-function addStudent() {
-  const s = {
-    name: $("#sn").value.trim(),
-    email: $("#se").value.trim().toLowerCase(),
-    celular: $("#sc").value.trim()
-  };
-  const err = validStudent(s);
-  if (err) return ($("#serr").textContent = err);
-  createStudent(s);
-  alert(`Estudiante creado. Usuario: ${s.email}. Contraseña inicial: su celular.`);
-  route();
-}
-
-function importStudents(input) {
-  const file = input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const arr = JSON.parse(reader.result);
-      if (!Array.isArray(arr)) throw new Error("El archivo debe contener un arreglo de estudiantes.");
-      let ok = 0;
-      const errores = [];
-      arr.forEach((r, i) => {
-        const s = {
-          name: String(r.name || "").trim(),
-          email: String(r.email || "").trim().toLowerCase(),
-          celular: String(r.celular || "").trim()
-        };
-        const err = validStudent(s);
-        if (err) errores.push(`Fila ${i + 1}: ${err}`);
-        else { createStudent(s); ok++; }
-      });
-      alert(`${ok} estudiantes creados.` + (errores.length ? "\n" + errores.join("\n") : ""));
-      route();
-    } catch (err) {
-      alert("Error al leer el archivo: " + err.message);
-    }
-  };
-  reader.readAsText(file);
-}
-
-function resetPw(id) {
-  const u = db.users.find(x => x.id === id);
-  if (!confirm(`¿Restablecer la contraseña de ${u.name}? Volverá a ser su celular y deberá cambiarla.`)) return;
-  u.password = u.celular;
-  u.mustChangePassword = true;
-  alert("Contraseña restablecida.");
-  route();
-}
-
-/* ==========================================================================
-   PRIMER INGRESO: CAMBIO DE CONTRASEÑA OBLIGATORIO
-   ========================================================================== */
-function renderChangePassword(app) {
-  app.innerHTML = `
-    <div class="card" style="max-width:380px;margin:40px auto">
-      <h2>Crea tu nueva contraseña</h2>
-      <p class="muted">Por seguridad, reemplaza tu contraseña inicial antes de continuar.</p>
-      <label class="f">Nueva contraseña (mínimo 8 caracteres)</label>
-      <input id="np" type="password" autocomplete="new-password">
-      <label class="f">Confirmar contraseña</label>
-      <input id="np2" type="password" autocomplete="new-password">
-      <div class="err" id="perr"></div>
-      <button class="primary" onclick="changePassword()" style="width:100%">Guardar y continuar</button>
-    </div>`;
-}
-
-function changePassword() {
-  const u = db.users.find(x => x.id === session.id);
-  const p = $("#np").value;
-  const p2 = $("#np2").value;
-  if (p.length < 8) return ($("#perr").textContent = "Debe tener al menos 8 caracteres.");
-  if (p !== p2) return ($("#perr").textContent = "Las contraseñas no coinciden.");
-  if (p === u.celular) return ($("#perr").textContent = "La nueva contraseña no puede ser tu celular.");
-  u.password = p;
-  u.mustChangePassword = false;
-  session.mustChangePassword = false;
-  go("/estudiante");
-}
-
-/* ==========================================================================
-   CATEGORÍAS DE PREGUNTAS (áreas y subcomponentes)
-   ========================================================================== */
-function usageOf(area, sub) {
-  return db.exams.reduce((n, e) =>
-    n + e.questions.filter(q => q.area === area && (sub === undefined || q.sub === sub)).length, 0);
-}
-
-function renderCategories(app) {
-  const bloques = Object.entries(AREAS).map(([area, subs], ai) => `
-    <div class="row" style="border-top:1px solid var(--border);padding-top:12px">
-      <div class="head">
-        <strong>${esc(area)}</strong>
-        <button class="ghost" onclick="delArea(${ai})">Eliminar área</button>
-      </div>
-      <div class="muted">Preguntas en esta área: ${usageOf(area)}</div>
-      <ul style="margin:8px 0">
-        ${subs.map((s, si) => `
-          <li style="margin:4px 0">${esc(s)} <span class="muted">(${usageOf(area, s)} preguntas)</span>
-            <button class="ghost" style="padding:2px 8px" onclick="delSub(${ai},${si})">✕</button>
-          </li>`).join("") || `<li class="muted">Sin subcomponentes.</li>`}
-      </ul>
-    </div>`).join("") || `<p class="muted">Aún no hay áreas.</p>`;
-
-  const opcionesAreas = Object.keys(AREAS).map(a => `<option>${esc(a)}</option>`).join("");
-
-  app.innerHTML = `
-    <div class="head"><h2>Categorías de preguntas</h2><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
-
-    <div class="card">
-      <h3>Áreas y subcomponentes</h3>
-      <p class="muted">Estas categorías aparecen al crear preguntas. Solo se puede eliminar lo que no tenga preguntas asociadas.</p>
-      ${bloques}
-    </div>
-
-    <div class="card">
-      <h3>Nueva área</h3>
-      <label class="f">Nombre del área</label>
-      <input id="na" placeholder="Ej. Lectura crítica">
-      <button class="primary" onclick="addArea()">Agregar área</button>
-    </div>
-
-    <div class="card">
-      <h3>Nuevo subcomponente</h3>
-      <label class="f">Área</label>
-      <select id="nsa">${opcionesAreas}</select>
-      <label class="f">Nombre del subcomponente</label>
-      <input id="ns" placeholder="Ej. Inferencia local">
-      <div class="err" id="caterr"></div>
-      <button class="primary" onclick="addSub()">Agregar subcomponente</button>
-    </div>`;
-}
-
-function addArea() {
-  const name = $("#na").value.trim();
-  if (!name) return ($("#caterr").textContent = "Escribe el nombre del área.");
-  if (AREAS[name]) return ($("#caterr").textContent = "Esa área ya existe.");
-  AREAS[name] = [];
-  route();
-}
-
-function addSub() {
-  const area = $("#nsa").value;
-  const name = $("#ns").value.trim();
-  if (!area) return ($("#caterr").textContent = "Primero crea un área.");
-  if (!name) return ($("#caterr").textContent = "Escribe el nombre del subcomponente.");
-  if (AREAS[area].includes(name)) return ($("#caterr").textContent = "Ese subcomponente ya existe en el área.");
-  AREAS[area].push(name);
-  route();
-}
-
-function delArea(ai) {
-  const area = Object.keys(AREAS)[ai];
-  const n = usageOf(area);
-  if (n > 0) return alert(`No se puede eliminar: hay ${n} preguntas en esta área.`);
-  if (!confirm(`¿Eliminar el área "${area}" y sus subcomponentes?`)) return;
-  delete AREAS[area];
-  route();
-}
-
-function delSub(ai, si) {
-  const area = Object.keys(AREAS)[ai];
-  const sub = AREAS[area][si];
-  const n = usageOf(area, sub);
-  if (n > 0) return alert(`No se puede eliminar: hay ${n} preguntas con este subcomponente.`);
-  AREAS[area].splice(si, 1);
-  route();
-}
-
-/* ==========================================================================
-   MENÚ LATERAL Y NAVEGACIÓN
-   ========================================================================== */
-const MENUS = {
-  ADMIN: [
-    ["Simulacros", "#/admin", "▤"],
-    ["Estudiantes", "#/admin/estudiantes", "◎"],
-    ["Categorías", "#/admin/categorias", "✧"]
-  ],
-  STUDENT: [
-    ["Inicio", "#/estudiante", "⌂"],
-    ["Simulacros", "#/estudiante", "▤", "catalogo"],
-    ["Mis resultados", "#/estudiante/resultados", "≡"],
-    ["Ranking", "#/estudiante", "♛", "ranking"],
-    ["Mis insignias", null, "✧"],
-    ["Anuncios", null, "◇"]
-  ]
-};
-let scrollTarget = null;
-
-// Mezcla (Fisher-Yates) el orden de las opciones de una pregunta
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-// Letra con la que el estudiante vio una opción original (índice j)
-const shownLetter = (x, j) => LETTERS[x.order ? x.order.indexOf(j) : j];
-
-function openSection(id) {
-  if (location.hash !== "#/estudiante") {
-    scrollTarget = id;
-    return go("/estudiante");
-  }
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-}
-
-/* ==========================================================================
-   PANEL ESTUDIANTE: INICIO
-   ========================================================================== */
-function renderStudentDash(app) {
-  const mine = db.attempts.filter(a => a.userId === session.id);
-  const mejor = mine.length ? Math.max(...mine.map(a => a.score)) : 0;
-  const promedio = mine.length ? Math.round(mine.reduce((s, a) => s + a.score, 0) / mine.length) : 0;
-
-  // Progreso por materia (promedio de todos los intentos)
-  const acum = {};
-  mine.forEach(a => a.answers.forEach(x => {
-    acum[x.area] = acum[x.area] || { ok: 0, total: 0 };
-    acum[x.area].total++;
-    if (x.isCorrect) acum[x.area].ok++;
-  }));
-  const barras = Object.entries(acum).map(([area, v]) => {
-    const p = Math.round((v.ok / v.total) * 100);
-    return `<div class="row">
-      <div class="head" style="font-size:14px;margin-bottom:6px"><strong>${esc(area)}</strong><strong>${p}%</strong></div>
-      <div class="bar"><div style="width:${p}%"></div></div>
-    </div>`;
-  }).join("") || `<p class="muted">Presenta un simulacro para ver tu progreso por materia.</p>`;
-
-  const C = 2 * Math.PI * 52;
-  const ring = `<svg width="170" height="170" viewBox="0 0 120 120" style="margin:12px 0">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>
-      <circle cx="60" cy="60" r="52" fill="none" stroke="#f1ebfd" stroke-width="12"/>
-      <circle cx="60" cy="60" r="52" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"
-        stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - mejor / 100)}" transform="rotate(-90 60 60)"/>
-      <text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#1c2747">${mejor}%</text>
-    </svg>`;
-
-  const catalogo = db.exams.filter(e => e.status === "PUBLISHED").map(e => `
-    <div class="item">
-      <div>
-        <strong>${esc(e.title)}</strong>
-        <div class="muted">${esc(e.description)} · ${e.timeLimitMin} min · ${e.questions.length} preguntas</div>
-      </div>
-      <button class="primary" onclick="go('/estudiante/presentar/${e.id}')">Presentar</button>
-    </div>`).join("") || `<p class="muted">No hay simulacros publicados por ahora.</p>`;
-
-  const mejorPorAlumno = {};
-  db.attempts.forEach(a => { if (!mejorPorAlumno[a.userId] || a.score > mejorPorAlumno[a.userId].score) mejorPorAlumno[a.userId] = a; });
-  const ranking = Object.values(mejorPorAlumno).sort((a, b) => b.score - a.score).map((a, i) => {
-    const u = db.users.find(x => x.id === a.userId);
-    const yo = a.userId === session.id ? ' style="font-weight:800;color:var(--primary)"' : "";
-    return `<tr${yo}><td>${i + 1}</td><td>${esc(u.name)}</td><td>${a.score}%</td></tr>`;
-  }).join("") || `<tr><td colspan="3" class="muted">Sin datos aún.</td></tr>`;
-
-  const banner = session.mustChangePassword
-    ? `<div class="banner">Estás usando tu número de celular como contraseña inicial. Te recomendamos cambiarla pronto.</div>`
-    : "";
-
-  app.innerHTML = `
-    ${banner}
-    <div class="eyebrow">Panel del estudiante</div>
-    <h2>¡Hola, ${esc(session.name)}! <span style="color:var(--primary)">✦</span></h2>
-    <p class="muted">Este es tu espacio para avanzar hacia tu mejor puntaje.</p>
-
-    <div class="grid" style="margin-top:18px">
-      <div class="card"><div class="muted">Mejor puntaje</div><div class="stat">${mejor}<small>/100</small></div><div class="muted">Tu mejor resultado</div></div>
-      <div class="card"><div class="muted">Simulacros completados</div><div class="stat">${String(mine.length).padStart(2, "0")}</div><div class="muted">Evaluaciones finalizadas</div></div>
-      <div class="card"><div class="muted">Promedio general</div><div class="stat">${promedio}%</div><div class="muted">De todos tus intentos</div></div>
-    </div>
-
-    <div class="two">
-      <div class="card"><h3>Tu progreso por materia</h3><p class="muted">Promedio de tus simulacros.</p>${barras}</div>
-      <div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center">
-        <div class="muted" style="align-self:flex-start">Tu camino</div>
-        ${ring}
-        <div class="muted">Cada intento te acerca a tu meta.</div>
-      </div>
-    </div>
-
-    <div class="card" id="catalogo"><h3>Simulacros disponibles</h3>${catalogo}</div>
-    <div class="card" id="ranking"><h3>Ranking</h3><table>
-      <tr><th>#</th><th>Estudiante</th><th>Mejor puntaje</th></tr>${ranking}
-    </table></div>`;
-
-  if (scrollTarget) {
-    document.getElementById(scrollTarget)?.scrollIntoView({ behavior: "smooth" });
-    scrollTarget = null;
-  }
-}
-
-function renderMyResults(app) {
-  const mine = db.attempts.filter(a => a.userId === session.id);
-  const rows = mine.map(a => {
-    const e = db.exams.find(x => x.id === a.examId);
-    return `<tr>
-      <td>${esc(e && e.title)}</td><td>${a.submittedAt}</td>
-      <td><span class="badge PUBLISHED">${a.score}%</span></td>
-      <td><button class="ghost" onclick="go('/estudiante/resultado/${a.id}')">Ver detalle</button></td>
-    </tr>`;
-  }).join("") || `<tr><td colspan="4" class="muted">Aún no has presentado simulacros.</td></tr>`;
-
-  app.innerHTML = `
-    <div class="eyebrow">Mis resultados</div>
-    <h2>Historial de simulacros</h2>
-    <div class="card"><table>
-      <tr><th>Simulacro</th><th>Fecha</th><th>Puntaje</th><th></th></tr>${rows}
-    </table></div>`;
-}
-
 /* ---------- Documentación embebida ---------- */
+
 function renderDocs(app) {
   app.innerHTML = `
     <div class="head"><h2>Documentación</h2><button class="ghost" onclick="go('/login')">← Volver</button></div>
@@ -1014,11 +861,14 @@ function renderDocs(app) {
   $("#docReadme").textContent = document.getElementById("readme-src").textContent.trim();
 }
 
+/* ---------- Arranque ---------- */
+
 async function boot() {
   try {
-    const res = await fetch("/api/me");
-    if (res.ok) session = await res.json();
-  } catch {}
+    session = await api("/me");
+  } catch {
+    session = null;
+  }
   window.addEventListener("hashchange", route);
   route();
 }

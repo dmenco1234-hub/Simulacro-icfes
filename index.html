@@ -5,144 +5,246 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulacros ICFES · Prototipo</title>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--primary:#2f5bea;--green:#22a06b;--orange:#f0a020;--red:#e5484d;--border:#e2e6ef}
+:root{--bg:#f8f5fe;--card:#ffffff;--ink:#2e2458;--muted:#9a90b8;--primary:#8b5cf6;--primary2:#c084fc;--soft:#f4edff;--green:#2fbf8f;--orange:#f5a524;--red:#f0506e;--border:#ece5fb;--shadow:0 16px 40px -20px rgba(139,92,246,.38)}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
-header button{background:transparent;border:1px solid #ffffff66;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;margin-left:8px}
-main{max-width:980px;margin:24px auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.stat{font-size:30px;font-weight:700}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 85% 0%,#f1e6ff 0%,#fdfbff 42%,#f8f5fe 100%) fixed;color:var(--ink);min-height:100vh}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:248px;background:#fff;border-right:1px solid var(--border);padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 22px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 12px 24px -10px rgba(139,92,246,.6)}
+.brand b{display:block;font-size:15px}
+.brand small{color:var(--muted);font-size:12px}
+.menu-label{font-size:11px;letter-spacing:.14em;color:var(--muted);padding:14px 12px 6px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.nav-item:hover{background:var(--soft)}
+.nav-item.active{background:linear-gradient(90deg,#f4edff,#fbf8ff);color:var(--primary);font-weight:700}
+.nav-item.disabled{color:#b3bbd3;cursor:default}
+.nav-item.disabled:hover{background:none}
+.nav-item small{font-size:10px;background:#f1f3fa;color:var(--muted);padding:2px 7px;border-radius:6px;margin-left:auto}
+.ico{width:22px;text-align:center;color:var(--primary);font-size:15px}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.content{flex:1;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 32px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--border)}
+.crumb{color:var(--muted);font-size:14px}
+.user-chip{display:flex;align-items:center;gap:10px;font-size:14px}
+.user-chip small{display:block;color:var(--muted);font-size:12px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#c084fc,#f0abfc);color:#fff;display:grid;place-items:center;font-weight:700}
+main{padding:28px 32px 60px;max-width:1120px}
+img,svg{max-width:100%;height:auto}
+.eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--primary);text-transform:uppercase}
+h2{font-size:28px;margin:6px 0 8px;letter-spacing:-.02em}
+h3{margin:0 0 8px;font-size:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.stat{font-size:36px;font-weight:800;margin-top:6px;letter-spacing:-.03em}
+.stat small{font-size:15px;color:var(--muted);font-weight:600}
 .muted{color:var(--muted);font-size:14px}
-.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-button.primary{background:var(--primary);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600}
-button.ghost{background:#fff;border:1px solid var(--border);padding:8px 14px;border-radius:8px;cursor:pointer;margin-right:6px}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:10px;background:#fdfbff}
+button{font:inherit}
+button.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border:0;padding:11px 18px;border-radius:12px;cursor:pointer;font-weight:700;box-shadow:0 12px 24px -12px rgba(139,92,246,.7)}
+button.ghost{background:#fff;border:1px solid var(--border);padding:9px 14px;border-radius:12px;cursor:pointer;margin-right:6px;color:var(--ink);font-weight:600}
+button.ghost:hover{border-color:var(--primary);color:var(--primary)}
 button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;margin:4px 0 12px}
-label.f{font-size:14px;font-weight:600}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:12px;font:inherit;margin:4px 0 12px;background:#fdfbff}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(139,92,246,.16)}
+label.f{font-size:13px;font-weight:600;color:#44507a}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border);font-size:14px}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.DRAFT{background:#fff3d6;color:#8a5a00}
-.PUBLISHED{background:#dcf5ea;color:#11643f}
-.bar{height:10px;background:#eceff5;border-radius:6px;overflow:hidden}
-.bar>div{height:100%;transition:width .4s}
-.row{margin-bottom:14px}
-.opt{display:block;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:8px 0;cursor:pointer;background:#fff}
-.opt.sel{border-color:var(--primary);background:#eef3ff}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--border);font-size:14px}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.DRAFT{background:#fff3d6;color:#9a6100}
+.PUBLISHED{background:#dcf9ec;color:#11804f}
+.bar{height:10px;background:#f1ebfd;border-radius:999px;overflow:hidden}
+.bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--primary2));transition:width .6s}
+.row{margin-bottom:16px}
+.opt{display:block;border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;background:#fff;transition:border-color .15s}
+.opt:hover{border-color:var(--primary);background:#fdfaff}
+.opt.sel{border-color:var(--primary);background:#f4edff}
 .opt.ok{border-color:var(--green);background:#e8f8f0}
 .opt.bad{border-color:var(--red);background:#fdecec}
-.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;color:var(--primary)}
 .nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
-.nav button{width:38px;height:38px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer}
-.nav button.answered{background:#dfe8ff;border-color:var(--primary)}
+.nav button{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:#fff;cursor:pointer}
+.nav button.answered{background:#ede4ff;border-color:var(--primary)}
 .nav button.current{outline:2px solid var(--ink)}
-.rec{background:#fff8e6;border-left:4px solid var(--orange);padding:12px 16px;border-radius:8px}
+.rec{background:linear-gradient(90deg,#fbf3ff,#fff);border-left:4px solid var(--orange);padding:14px 18px;border-radius:14px}
 .err{color:var(--red);font-size:14px;min-height:18px}
-.banner{background:#e9f0ff;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px}
-h2{margin:8px 0 16px}
+.banner{background:linear-gradient(90deg,#f4edff,#fbf8ff);border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:14px;color:#44507a}
+@media(max-width:760px){
+  .shell{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:12px;border-right:0;border-bottom:1px solid var(--border);gap:6px}
+  .brand,.menu-label,.sidebar-foot{display:none}
+  .nav-item{white-space:nowrap;padding:9px 12px}
+  .topbar{padding:14px 16px}
+  main{padding:20px 16px 48px}
+  .two{grid-template-columns:1fr}
+  .crumb{display:none}
+  .user-chip small{display:none}
+  .topbar{flex-wrap:wrap;padding:12px 16px;position:static}
+  .sidebar{position:sticky;top:0;z-index:6}
+  .card{padding:16px;border-radius:18px;overflow-x:auto}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{font-size:26px}
+  .stat small{font-size:13px}
+  h2{font-size:21px}
+  th,td{padding:8px 6px;font-size:13px}
+  button.primary,button.ghost{padding:9px 12px;font-size:14px}
+  .head{gap:8px}
+  .item{padding:12px}
+  input,select,textarea{font-size:16px}
+  .nav button{width:36px;height:36px}
+  .opt{padding:10px 12px}
+}
 </style>
 </head>
 <body>
-<header>
-  <strong>Simulacros ICFES</strong>
-  <div id="userbox"></div>
-</header>
-<main id="app"></main>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="content">
+    <div class="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div id="userbox"></div>
+    </div>
+    <main id="app"></main>
+  </div>
+</div>
 
 <script>
 /* ==========================================================================
-   PROTOTIPO FRONTEND. Los datos viven en memoria; en la versión real cada
-   acción llama a la API (/api/...) y la base de datos es PostgreSQL (schema.prisma).
+   APLICACIÓN. Los datos viven en el servidor (/api) y se guardan en Neon.
    ========================================================================== */
-
-// Catálogo de áreas y subcomponentes (tabla areas / subcomponents)
-const AREAS = {
-  "Ciencias Naturales": ["Química", "Física", "Biología", "Biología/Ciencia y tecnología"],
-  "Matemáticas": ["Álgebra", "Geometría", "Estadística"]
-};
-
-// Datos de ejemplo
-const db = {
-  users: [
-    { id: 1, email: "admin@demo.com", password: "admin123", name: "Administrador", role: "ADMIN", mustChangePassword: false },
-    { id: 2, email: "ana@demo.com", password: "3001234567", name: "Ana", role: "STUDENT", mustChangePassword: true },
-    { id: 3, email: "luis@demo.com", password: "3109876543", name: "Luis", role: "STUDENT", mustChangePassword: false }
-  ],
-  exams: [
-    {
-      id: 1, title: "Simulacro Saber 11 #1", description: "Práctica general de Ciencias y Matemáticas",
-      timeLimitMin: 10, status: "PUBLISHED",
-      questions: [
-        { id: 101, statement: "¿Cuál es el símbolo químico del sodio?", imageUrl: null, options: ["So", "Sd", "Na", "Nz"], correct: 2, area: "Ciencias Naturales", sub: "Química", explanation: "El sodio se representa con Na, abreviatura de su nombre latino natrium." },
-        { id: 102, statement: "Un objeto se mueve a 10 m/s durante 5 s. ¿Qué distancia recorre?", imageUrl: null, options: ["2 m", "15 m", "50 m", "500 m"], correct: 2, area: "Ciencias Naturales", sub: "Física", explanation: "d = v · t = 10 × 5 = 50 m." },
-        { id: 103, statement: "¿Cuál es la unidad básica de la vida?", imageUrl: null, options: ["Órgano", "Tejido", "Célula", "Átomo"], correct: 2, area: "Ciencias Naturales", sub: "Biología", explanation: "La célula es la unidad estructural y funcional de los seres vivos." },
-        { id: 104, statement: "Si 3x + 2 = 11, ¿cuánto vale x?", imageUrl: null, options: ["2", "3", "4", "5"], correct: 1, area: "Matemáticas", sub: "Álgebra", explanation: "3x = 9, por tanto x = 3." },
-        { id: 105, statement: "¿Cuál es el área de un triángulo de base 6 y altura 4?", imageUrl: null, options: ["10", "12", "24", "20"], correct: 1, area: "Matemáticas", sub: "Geometría", explanation: "A = (b · h) / 2 = (6 · 4) / 2 = 12." }
-      ]
-    },
-    { id: 2, title: "Simulacro en construcción", description: "Borrador", timeLimitMin: 30, status: "DRAFT", questions: [] }
-  ],
-  attempts: []
-};
-
-let session = null;        // { id, email, name, role }
-let timerId = null;
-let drafts = {};           // respuestas en progreso (autoguardado) por examId
-let nextId = 1000;
-
-/* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LETTERS = ["A", "B", "C", "D"];
-const go = path => { location.hash = "#" + path; };
+const go = p => { location.hash = "#" + p; };
 const colorFor = p => p >= 70 ? "var(--green)" : p >= 50 ? "var(--orange)" : "var(--red)";
-const sendEmail = (to, subject, body) => console.log(`[correo simulado] Para: ${to}\nAsunto: ${subject}\n${body}`);
+const shuffle = arr => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 
-/* ---------- Enrutador con control de acceso (RBAC) ---------- */
-function route() {
+let session = null, timerId = null, drafts = {};
+let scrollTarget = null;
+let AREAS = {}, AREA_IDS = {}, AREA_USAGE = {};
+
+// Los errores no capturados se muestran como aviso
+window.addEventListener("unhandledrejection", e => alert(e.reason?.message || "Ocurrió un error."));
+
+async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch("/api" + path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Error del servidor.");
+  return data;
+}
+
+const homeFor = s => s.role === "ADMIN" ? "/admin" : s.mustChangePassword ? "/cambiar-clave" : "/estudiante";
+
+const MENUS = {
+  ADMIN: [
+    ["Simulacros", "#/admin", "▤"],
+    ["Estudiantes", "#/admin/estudiantes", "◎"],
+    ["Categorías", "#/admin/categorias", "✧"],
+    ["Administradores", "#/admin/administradores", "♜"],
+    ["Documentos", "#/admin/documentos", "▥"]
+  ],
+  STUDENT: [
+    ["Inicio", "#/estudiante", "⌂"],
+    ["Simulacros", "#/estudiante", "▤", "catalogo"],
+    ["Mis resultados", "#/estudiante/resultados", "≡"],
+    ["Documentos", "#/estudiante/documentos", "▥"],
+    ["Ranking", "#/estudiante", "♛", "ranking"],
+    ["Mis insignias", null, "✧"],
+    ["Anuncios", null, "◇"]
+  ]
+};
+
+function openSection(id) {
+  if (location.hash !== "#/estudiante") {
+    scrollTarget = id;
+    return go("/estudiante");
+  }
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
+function renderShell() {
+  const sec = (location.hash.slice(1) || "/login").split("/").filter(Boolean)[0] || "login";
+  const cur = location.hash || "#/login";
+  const items = session ? MENUS[session.role] : [];
+  const nav = items.map(([label, href, icon, scroll]) => {
+    if (!href) return `<span class="nav-item disabled"><span class="ico">${icon}</span>${label}<small>Pronto</small></span>`;
+    const active = !scroll && cur === href ? "active" : "";
+    const click = scroll ? ` onclick="openSection('${scroll}')"` : "";
+    return `<a class="nav-item ${active}" href="${href}"${click}><span class="ico">${icon}</span>${label}</a>`;
+  }).join("");
+  $("#sidebar").innerHTML = `
+    <div class="brand"><div class="logo">S</div><div><b>Simulacros ICFES</b><small>Tu meta, tu esfuerzo</small></div></div>
+    ${session ? '<div class="menu-label">MENÚ PRINCIPAL</div>' : ""}
+    ${nav}
+    <div class="sidebar-foot"><a class="nav-item ${cur === "#/docs" ? "active" : ""}" href="#/docs"><span class="ico">▦</span>Documentación</a></div>`;
+  const names = { login: "Ingreso", docs: "Documentación", admin: "Administrador", estudiante: "Inicio", "cambiar-clave": "Nueva contraseña" };
+  $("#crumb").textContent = "Plataforma / " + (names[sec] || "Inicio");
+  $("#userbox").innerHTML = session
+    ? `<div class="user-chip"><div class="avatar">${esc(session.name.charAt(0).toUpperCase())}</div><div><b>${esc(session.name)}</b><small>${session.role === "ADMIN" ? "Administrador" : "Estudiante"}</small></div><button class="ghost" onclick="logout()">Salir</button></div>`
+    : "";
+}
+
+/* ---------- Enrutador ---------- */
+
+async function route() {
   clearInterval(timerId);
+  try {
+    await dispatch();
+  } catch (e) {
+    $("#app").innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p><button class="ghost" onclick="go('/login')">Volver</button></div>`;
+  }
+}
+
+async function dispatch() {
   const parts = (location.hash.slice(1) || "/login").split("/").filter(Boolean);
-  const section = parts[0];
+  const sec = parts[0] || "login";
+  if (!session && !["login", "docs"].includes(sec)) return go("/login");
+  if (session && sec === "login") return go(homeFor(session));
+  if (session && session.mustChangePassword && sec !== "cambiar-clave") return go("/cambiar-clave");
+  if (session && sec === "admin" && session.role !== "ADMIN") return go("/estudiante");
+  if (session && sec === "estudiante" && session.role !== "STUDENT") return go("/admin");
 
-  if (!session && section !== "login") return go("/login");
-  if (session && section === "login") return go(session.role === "ADMIN" ? "/admin" : "/estudiante");
-  if (session && section === "admin" && session.role !== "ADMIN") return go("/estudiante");
-  if (session && section === "estudiante" && session.role !== "STUDENT") return go("/admin");
-
-  renderUser();
+  renderShell();
   const app = $("#app");
-  if (section === "login") return renderLogin(app);
-  if (section === "admin") {
+  if (sec === "docs") return renderDocs(app);
+  if (sec === "login") return renderLogin(app);
+  if (sec === "cambiar-clave") return renderChangePassword(app);
+  if (sec === "admin") {
+    await loadAreas();
     if (parts[1] === "simulacro") return renderEditor(app, parts[2]);
     if (parts[1] === "resultados") return renderAdminResults(app, parts[2]);
+    if (parts[1] === "estudiantes") return renderStudents(app);
+    if (parts[1] === "categorias") return renderCategories(app);
+    if (parts[1] === "administradores") return renderAdmins(app);
+    if (parts[1] === "documentos") return renderAdminDocs(app);
     return renderAdminDash(app);
   }
-  if (section === "estudiante") {
-    if (parts[1] === "presentar") return renderTake(app, +parts[2]);
-    if (parts[1] === "resultado") return renderResult(app, +parts[2]);
+  if (sec === "estudiante") {
+    if (parts[1] === "presentar") return renderTake(app, parts[2]);
+    if (parts[1] === "resultado") return renderResult(app, parts[2]);
+    if (parts[1] === "resultados") return renderMyResults(app);
+    if (parts[1] === "documentos") return renderStudentDocs(app);
     return renderStudentDash(app);
   }
   go("/login");
 }
 
-function renderUser() {
-  $("#userbox").innerHTML = session
-    ? `${esc(session.name)} · <button onclick="logout()">Salir</button>`
-    : "";
-}
+/* ---------- Sesión ---------- */
 
-async function logout() {
-  await fetch("/api/logout", { method: "POST" }).catch(() => {});
-  session = null;
-  drafts = {};
-  go("/login");
-}
-
-/* ==========================================================================
-   LOGIN (un solo formulario; el campo role decide la redirección)
-   ========================================================================== */
 function renderLogin(app) {
   app.innerHTML = `
     <div class="card" style="max-width:380px;margin:40px auto">
@@ -153,7 +255,6 @@ function renderLogin(app) {
       <input id="pw" type="password" autocomplete="current-password">
       <div id="lerr" class="err"></div>
       <button class="primary" onclick="login()" style="width:100%">Entrar</button>
-      </p>
     </div>`;
 }
 
@@ -161,83 +262,178 @@ async function login() {
   const email = $("#em").value.trim().toLowerCase();
   const password = $("#pw").value;
   $("#lerr").textContent = "";
-
   try {
-    const res = await fetch("/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      $("#lerr").textContent = data.error || "No se pudo iniciar sesión.";
-      return;
-    }
-
-    session = await res.json();
+    session = await api("/login", { method: "POST", body: { email, password } });
     go(homeFor(session));
-  } catch {
-    $("#lerr").textContent = "Sin conexión con el servidor.";
+  } catch (e) {
+    $("#lerr").textContent = e.message;
   }
 }
 
-/* ==========================================================================
-   PANEL ADMINISTRADOR
-   ========================================================================== */
-function renderAdminDash(app) {
-  const rows = db.exams.map(e => {
-    const respondieron = new Set(db.attempts.filter(a => a.examId === e.id).map(a => a.userId)).size;
-    return `<tr>
-      <td>${esc(e.title)}</td>
-      <td><span class="badge ${e.status}">${e.status === "PUBLISHED" ? "Publicado" : "Borrador"}</span></td>
-      <td>${e.questions.length}</td>
-      <td>${respondieron}</td>
-      <td>
-        <button class="ghost" onclick="go('/admin/simulacro/${e.id}')">Editar</button>
-        <button class="ghost" onclick="togglePublish(${e.id})">${e.status === "PUBLISHED" ? "Despublicar" : "Publicar"}</button>
-        <button class="ghost" onclick="go('/admin/resultados/${e.id}')">Resultados</button>
-      </td></tr>`;
-  }).join("");
+async function logout() {
+  await api("/logout", { method: "POST" }).catch(() => {});
+  session = null;
+  drafts = {};
+  go("/login");
+}
+
+function renderChangePassword(app) {
+  app.innerHTML = `
+    <div class="card" style="max-width:380px;margin:40px auto">
+      <h2>Crea tu nueva contraseña</h2>
+      <p class="muted">Por seguridad, reemplaza tu contraseña inicial antes de continuar.</p>
+      <label class="f">Nueva contraseña (mínimo 8 caracteres)</label>
+      <input id="np" type="password" autocomplete="new-password">
+      <label class="f">Confirmar contraseña</label>
+      <input id="np2" type="password" autocomplete="new-password">
+      <div class="err" id="perr"></div>
+      <button class="primary" onclick="changePassword()" style="width:100%">Guardar y continuar</button>
+    </div>`;
+}
+
+async function changePassword() {
+  const p = $("#np").value;
+  if (p !== $("#np2").value) return ($("#perr").textContent = "Las contraseñas no coinciden.");
+  try {
+    await api("/me/password", { method: "POST", body: { password: p } });
+    session.mustChangePassword = false;
+    go("/estudiante");
+  } catch (e) {
+    $("#perr").textContent = e.message;
+  }
+}
+
+/* ---------- Categorías ---------- */
+
+async function loadAreas() {
+  const list = await api("/areas");
+  AREAS = {}; AREA_IDS = {}; AREA_USAGE = {};
+  list.forEach(a => {
+    AREAS[a.name] = a.subcomponents.map(s => s.name);
+    AREA_IDS[a.name] = { id: a.id, subs: Object.fromEntries(a.subcomponents.map(s => [s.name, s.id])) };
+    AREA_USAGE[a.name] = a.questionCount;
+    a.subcomponents.forEach(s => { AREA_USAGE[a.name + "||" + s.name] = s.questionCount; });
+  });
+}
+
+function usageOf(area, sub) {
+  return sub === undefined ? (AREA_USAGE[area] || 0) : (AREA_USAGE[area + "||" + sub] || 0);
+}
+
+function renderCategories(app) {
+  const bloques = Object.entries(AREAS).map(([area, subs], ai) => `
+    <div class="row" style="border-top:1px solid var(--border);padding-top:12px">
+      <div class="head">
+        <strong>${esc(area)}</strong>
+        <button class="ghost" onclick="delArea(${ai})">Eliminar área</button>
+      </div>
+      <div class="muted">Preguntas en esta área: ${usageOf(area)}</div>
+      <ul style="margin:8px 0">
+        ${subs.map((s, si) => `
+          <li style="margin:4px 0">${esc(s)} <span class="muted">(${usageOf(area, s)} preguntas)</span>
+            <button class="ghost" style="padding:2px 8px" onclick="delSub(${ai},${si})">✕</button>
+          </li>`).join("") || `<li class="muted">Sin subcomponentes.</li>`}
+      </ul>
+    </div>`).join("") || `<p class="muted">Aún no hay áreas.</p>`;
 
   app.innerHTML = `
-    <div class="head"><h2>Simulacros</h2><button class="primary" onclick="newExam()">+ Nuevo simulacro</button></div>
+    <div class="head"><div><div class="eyebrow">Administrador</div><h2>Categorías de preguntas</h2></div><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
+    <div class="card">
+      <h3>Áreas y subcomponentes</h3>
+      <p class="muted">Estas categorías aparecen al crear preguntas. Solo se puede eliminar lo que no tenga preguntas asociadas.</p>
+      ${bloques}
+    </div>
+    <div class="card">
+      <h3>Nueva área</h3>
+      <label class="f">Nombre del área</label>
+      <input id="na" placeholder="Ej. Lectura crítica">
+      <button class="primary" onclick="addArea()">Agregar área</button>
+    </div>
+    <div class="card">
+      <h3>Nuevo subcomponente</h3>
+      <label class="f">Área</label>
+      <select id="nsa">${Object.keys(AREAS).map(a => `<option>${esc(a)}</option>`).join("")}</select>
+      <label class="f">Nombre del subcomponente</label>
+      <input id="ns" placeholder="Ej. Inferencia local">
+      <div class="err" id="caterr"></div>
+      <button class="primary" onclick="addSub()">Agregar subcomponente</button>
+    </div>`;
+}
+
+async function addArea() {
+  const name = $("#na").value.trim();
+  if (!name) return ($("#caterr").textContent = "Escribe el nombre del área.");
+  await api("/areas", { method: "POST", body: { name } });
+  route();
+}
+
+async function addSub() {
+  const area = $("#nsa").value;
+  const name = $("#ns").value.trim();
+  if (!area) return ($("#caterr").textContent = "Primero crea un área.");
+  if (!name) return ($("#caterr").textContent = "Escribe el nombre del subcomponente.");
+  await api("/subcomponents", { method: "POST", body: { areaId: AREA_IDS[area].id, name } });
+  route();
+}
+
+async function delArea(ai) {
+  const area = Object.keys(AREAS)[ai];
+  if (!confirm(`¿Eliminar el área "${area}" y sus subcomponentes?`)) return;
+  await api(`/areas/${AREA_IDS[area].id}`, { method: "DELETE" });
+  route();
+}
+
+async function delSub(ai, si) {
+  const area = Object.keys(AREAS)[ai];
+  const sub = AREAS[area][si];
+  await api(`/subcomponents/${AREA_IDS[area].subs[sub]}`, { method: "DELETE" });
+  route();
+}
+
+/* ---------- Panel administrador: simulacros ---------- */
+
+async function renderAdminDash(app) {
+  const exams = await api("/exams");
+  const rows = exams.map(e => `<tr>
+    <td>${esc(e.title)}</td>
+    <td><span class="badge ${e.status}">${e.status === "PUBLISHED" ? "Publicado" : "Borrador"}</span></td>
+    <td>${e.questionCount}</td>
+    <td>${e.attemptCount}</td>
+    <td>
+      <button class="ghost" onclick="go('/admin/simulacro/${e.id}')">Editar</button>
+      <button class="ghost" onclick="togglePublish(${e.id}, '${e.status}')">${e.status === "PUBLISHED" ? "Despublicar" : "Publicar"}</button>
+      <button class="ghost" onclick="go('/admin/resultados/${e.id}')">Resultados</button>
+    </td></tr>`).join("") || `<tr><td colspan="5" class="muted">Aún no hay simulacros.</td></tr>`;
+  app.innerHTML = `
+    <div class="head"><div><div class="eyebrow">Administrador</div><h2>Simulacros</h2></div><button class="primary" onclick="newExam()">+ Nuevo simulacro</button></div>
     <div class="card"><table>
-      <tr><th>Título</th><th>Estado</th><th>Preguntas</th><th>Estudiantes que respondieron</th><th></th></tr>
+      <tr><th>Título</th><th>Estado</th><th>Preguntas</th><th>Intentos</th><th></th></tr>
       ${rows}
     </table></div>`;
 }
 
-function newExam() {
-  const e = { id: nextId++, title: "Nuevo simulacro", description: "", timeLimitMin: 60, status: "DRAFT", questions: [] };
-  db.exams.push(e);
-  go(`/admin/simulacro/${e.id}`);
+async function newExam() {
+  const { id } = await api("/exams", { method: "POST", body: { title: "Nuevo simulacro", timeLimitMin: 60 } });
+  go(`/admin/simulacro/${id}`);
 }
 
-function togglePublish(id) {
-  const e = db.exams.find(x => x.id === id);
-  if (e.status === "PUBLISHED") e.status = "DRAFT";
-  else if (e.questions.length === 0) return alert("Agrega al menos una pregunta antes de publicar.");
-  else e.status = "PUBLISHED";
+async function togglePublish(id, status) {
+  await api(`/exams/${id}`, { method: "PUT", body: { status: status === "PUBLISHED" ? "DRAFT" : "PUBLISHED" } });
   route();
 }
 
-function renderEditor(app, id) {
-  const e = db.exams.find(x => x.id == id);
-  if (!e) return (app.innerHTML = "<p>Simulacro no encontrado.</p>");
-
-  const areaOpts = Object.keys(AREAS).map(a => `<option>${esc(a)}</option>`).join("");
+async function renderEditor(app, id) {
+  const e = await api(`/exams/${id}`);
   const qs = e.questions.map((q, i) => `
     <div class="row">
       <strong>${i + 1}. ${esc(q.statement)}</strong>
-      <div class="muted">${esc(q.area)} → ${esc(q.sub)} · Respuesta correcta: ${LETTERS[q.correct]}</div>
+      <div class="muted">${esc(q.area)} → ${esc(q.sub)} · Correcta: ${LETTERS[q.correctIndex]}</div>
       <div class="muted">Explicación: ${esc(q.explanation)}</div>
-      <button class="ghost" style="margin-top:6px" onclick="delQ(${e.id},${i})">Eliminar</button>
+      <button class="ghost" style="margin-top:6px" onclick="delQ(${q.id})">Eliminar</button>
     </div>`).join("") || `<p class="muted">Aún no hay preguntas.</p>`;
 
   app.innerHTML = `
     <div class="head"><h2>Editar simulacro</h2><button class="ghost" onclick="go('/admin')">← Volver</button></div>
-
     <div class="card">
       <label class="f">Título</label>
       <input id="t" value="${esc(e.title)}">
@@ -250,14 +446,10 @@ function renderEditor(app, id) {
         <option value="DRAFT" ${e.status === "DRAFT" ? "selected" : ""}>Borrador</option>
         <option value="PUBLISHED" ${e.status === "PUBLISHED" ? "selected" : ""}>Publicado</option>
       </select>
+      <div class="err" id="serr"></div>
       <button class="primary" onclick="saveExam(${e.id})">Guardar datos</button>
     </div>
-
-    <div class="card">
-      <h3>Preguntas (${e.questions.length})</h3>
-      ${qs}
-    </div>
-
+    <div class="card"><h3>Preguntas (${e.questions.length})</h3>${qs}</div>
     <div class="card">
       <h3>Agregar pregunta</h3>
       <label class="f">Enunciado</label>
@@ -268,14 +460,13 @@ function renderEditor(app, id) {
       <label class="f">Respuesta correcta</label>
       <select id="qc">${LETTERS.map((l, i) => `<option value="${i}">${l}</option>`).join("")}</select>
       <label class="f">Área</label>
-      <select id="qa" onchange="fillSubs()">${areaOpts}</select>
+      <select id="qa" onchange="fillSubs()">${Object.keys(AREAS).map(a => `<option>${esc(a)}</option>`).join("")}</select>
       <label class="f">Subcomponente</label>
       <select id="qsub"></select>
       <label class="f">Explicación / retroalimentación (obligatoria)</label>
       <textarea id="qe" rows="2"></textarea>
       <div class="err" id="qerr"></div>
       <button class="primary" onclick="addQ(${e.id})">Agregar pregunta</button>
-
       <hr style="margin:20px 0;border:0;border-top:1px solid var(--border)">
       <h4>Carga masiva (JSON)</h4>
       <p class="muted">Arreglo de objetos con: statement, options (4), correct (0-3), area, sub, explanation, imageUrl (opcional).</p>
@@ -286,106 +477,80 @@ function renderEditor(app, id) {
 
 function fillSubs() {
   const a = $("#qa").value;
-  $("#qsub").innerHTML = AREAS[a].map(s => `<option>${esc(s)}</option>`).join("");
+  $("#qsub").innerHTML = (AREAS[a] || []).map(s => `<option>${esc(s)}</option>`).join("");
 }
 
-function saveExam(id) {
-  const e = db.exams.find(x => x.id == id);
-  const title = $("#t").value.trim();
-  const status = $("#st").value;
-  if (!title) return alert("El título es obligatorio.");
-  if (status === "PUBLISHED" && e.questions.length === 0) return alert("No puedes publicar un simulacro sin preguntas.");
-  Object.assign(e, {
-    title,
-    description: $("#d").value.trim(),
-    timeLimitMin: Math.max(1, +$("#tl").value || 1),
-    status
-  });
-  alert("Cambios guardados.");
-  route();
+async function saveExam(id) {
+  try {
+    await api(`/exams/${id}`, {
+      method: "PUT",
+      body: {
+        title: $("#t").value.trim(),
+        description: $("#d").value.trim(),
+        timeLimitMin: +$("#tl").value || 1,
+        status: $("#st").value,
+      },
+    });
+    alert("Cambios guardados.");
+    route();
+  } catch (e) {
+    $("#serr").textContent = e.message;
+  }
 }
 
-function validateQ(q) {
-  if (!q.statement) return "Falta el enunciado.";
-  if (q.options.length !== 4 || q.options.some(o => !o)) return "Completa las 4 opciones.";
-  if (!q.explanation) return "La explicación es obligatoria.";
-  if (!AREAS[q.area] || !AREAS[q.area].includes(q.sub)) return "Área o subcomponente inválidos.";
-  return null;
-}
-
-function addQ(id) {
-  const e = db.exams.find(x => x.id == id);
+async function addQ(examId) {
   const q = {
-    id: nextId++,
     statement: $("#qs").value.trim(),
     imageUrl: $("#qimg").value.trim() || null,
     options: [0, 1, 2, 3].map(i => $("#o" + i).value.trim()),
-    correct: +$("#qc").value,
+    correctIndex: +$("#qc").value,
     area: $("#qa").value,
     sub: $("#qsub").value,
-    explanation: $("#qe").value.trim()
+    explanation: $("#qe").value.trim(),
   };
-  const err = validateQ(q);
-  if (err) return ($("#qerr").textContent = err);
-  e.questions.push(q);
-  route();
+  try {
+    const res = await api(`/exams/${examId}/questions`, { method: "POST", body: [q] });
+    if (res.errors.length) return ($("#qerr").textContent = res.errors[0]);
+    route();
+  } catch (e) {
+    $("#qerr").textContent = e.message;
+  }
 }
 
-function delQ(examId, i) {
+async function delQ(qid) {
   if (!confirm("¿Eliminar esta pregunta?")) return;
-  db.exams.find(x => x.id === examId).questions.splice(i, 1);
+  await api(`/questions/${qid}`, { method: "DELETE" });
   route();
 }
 
-function importJSON(id, input) {
+function importJSON(examId, input) {
   const file = input.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
-      const arr = JSON.parse(reader.result);
-      if (!Array.isArray(arr)) throw new Error("El archivo debe contener un arreglo de preguntas.");
-      const e = db.exams.find(x => x.id == id);
-      let ok = 0;
-      const errores = [];
-      arr.forEach((r, i) => {
-        const q = {
-          id: nextId++,
-          statement: String(r.statement || "").trim(),
-          imageUrl: r.imageUrl || null,
-          options: Array.isArray(r.options) ? r.options.map(String) : [],
-          correct: Number(r.correct),
-          area: r.area,
-          sub: r.sub,
-          explanation: String(r.explanation || "").trim()
-        };
-        const err = validateQ(q) || (![0, 1, 2, 3].includes(q.correct) ? "correct debe ser 0-3." : null);
-        if (err) errores.push(`Fila ${i + 1}: ${err}`);
-        else { e.questions.push(q); ok++; }
-      });
-      alert(`${ok} preguntas importadas.` + (errores.length ? "\n" + errores.join("\n") : ""));
+      const rows = JSON.parse(reader.result);
+      if (!Array.isArray(rows)) throw new Error("El archivo debe contener un arreglo de preguntas.");
+      const res = await api(`/exams/${examId}/questions`, { method: "POST", body: rows });
+      alert(`${res.created} preguntas importadas.` + (res.errors.length ? "\n" + res.errors.join("\n") : ""));
       route();
-    } catch (err) {
-      alert("Error al leer el archivo: " + err.message);
+    } catch (e) {
+      alert("Error al importar: " + e.message);
     }
   };
   reader.readAsText(file);
 }
 
-function renderAdminResults(app, id) {
-  const e = db.exams.find(x => x.id == id);
-  if (!e) return (app.innerHTML = "<p>Simulacro no encontrado.</p>");
-  const list = db.attempts.filter(a => a.examId === e.id);
-  const avg = list.length ? Math.round(list.reduce((s, a) => s + a.score, 0) / list.length) : 0;
-  const rows = list.map(a => {
-    const u = db.users.find(x => x.id === a.userId);
-    return `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${a.score}%</td><td>${a.submittedAt}</td></tr>`;
-  }).join("") || `<tr><td colspan="4" class="muted">Aún no hay intentos.</td></tr>`;
-
+async function renderAdminResults(app, id) {
+  const r = await api(`/exams/${id}/results`);
+  const avg = r.attempts.length ? Math.round(r.attempts.reduce((s, a) => s + a.score, 0) / r.attempts.length) : 0;
+  const rows = r.attempts.map(a => `<tr>
+      <td>${esc(a.name)}</td><td>${esc(a.email)}</td><td>${a.score}%</td><td>${String(a.submittedAt).slice(0, 10)}</td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">Aún no hay intentos.</td></tr>`;
   app.innerHTML = `
-    <div class="head"><h2>Resultados: ${esc(e.title)}</h2><button class="ghost" onclick="go('/admin')">← Volver</button></div>
+    <div class="head"><div><div class="eyebrow">Resultados</div><h2>${esc(r.title)}</h2></div><button class="ghost" onclick="go('/admin')">← Volver</button></div>
     <div class="grid">
-      <div class="card"><div class="muted">Intentos</div><div class="stat">${list.length}</div></div>
+      <div class="card"><div class="muted">Intentos</div><div class="stat">${r.attempts.length}</div></div>
       <div class="card"><div class="muted">Promedio general</div><div class="stat">${avg}%</div></div>
     </div>
     <div class="card"><table>
@@ -393,35 +558,108 @@ function renderAdminResults(app, id) {
     </table></div>`;
 }
 
-/* ==========================================================================
-   PANEL ESTUDIANTE
-   ========================================================================== */
-function renderStudentDash(app) {
-  const mine = db.attempts.filter(a => a.userId === session.id);
-  const global = mine.length ? Math.round(mine.reduce((s, a) => s + a.score, 0) / mine.length) : 0;
+/* ---------- Panel administrador: estudiantes ---------- */
 
-  const catalogo = db.exams.filter(e => e.status === "PUBLISHED").map(e => `
-    <div class="card head">
+async function renderStudents(app) {
+  const list = await api("/students");
+  const rows = list.map(u => `<tr>
+      <td>${esc(u.name)}</td><td>${esc(u.email)}</td>
+      <td>${u.mustChangePassword ? '<span class="badge DRAFT">Debe cambiarla</span>' : '<span class="badge PUBLISHED">Activa</span>'}</td>
+      <td><button class="ghost" onclick="resetPw(${u.id})">Restablecer contraseña</button></td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">Aún no hay estudiantes.</td></tr>`;
+  app.innerHTML = `
+    <div class="head"><div><div class="eyebrow">Administrador</div><h2>Estudiantes</h2></div><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
+    <div class="card">
+      <h3>Agregar estudiante</h3>
+      <label class="f">Nombre</label><input id="sn">
+      <label class="f">Correo</label><input id="se" type="email">
+      <label class="f">Celular (10 dígitos; será su contraseña inicial)</label>
+      <input id="sc" inputmode="numeric" maxlength="10">
+      <div class="err" id="serr"></div>
+      <button class="primary" onclick="addStudent()">Agregar estudiante</button>
+      <hr style="margin:20px 0;border:0;border-top:1px solid var(--border)">
+      <h4>Carga masiva (JSON)</h4>
+      <p class="muted">Arreglo de objetos con: name, email, celular.</p>
+      <input type="file" accept=".json,application/json" onchange="importStudents(this)">
+    </div>
+    <div class="card"><table>
+      <tr><th>Nombre</th><th>Correo</th><th>Estado</th><th></th></tr>${rows}
+    </table></div>`;
+}
+
+async function addStudent() {
+  const row = { name: $("#sn").value.trim(), email: $("#se").value.trim(), celular: $("#sc").value.trim() };
+  try {
+    const res = await api("/students", { method: "POST", body: [row] });
+    if (res.errors.length) return ($("#serr").textContent = res.errors[0]);
+    alert(`Estudiante creado. Usuario: ${row.email}. Contraseña inicial: su celular.`);
+    route();
+  } catch (e) {
+    $("#serr").textContent = e.message;
+  }
+}
+
+function importStudents(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const rows = JSON.parse(reader.result);
+      if (!Array.isArray(rows)) throw new Error("El archivo debe contener un arreglo de estudiantes.");
+      const res = await api("/students", { method: "POST", body: rows });
+      alert(`${res.created} estudiantes creados.` + (res.errors.length ? "\n" + res.errors.join("\n") : ""));
+      route();
+    } catch (e) {
+      alert("Error al importar: " + e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function resetPw(id) {
+  if (!confirm("¿Restablecer la contraseña de este estudiante? Se generará una temporal.")) return;
+  const r = await api(`/students/${id}/reset`, { method: "POST" });
+  alert(`Contraseña temporal (cópiala ahora, no se volverá a mostrar):\n${r.tempPassword}`);
+  route();
+}
+
+/* ---------- Panel estudiante ---------- */
+
+async function renderStudentDash(app) {
+  const [exams, mine, rank] = await Promise.all([api("/exams"), api("/attempts/mine"), api("/ranking")]);
+  const mejor = mine.attempts.length ? Math.max(...mine.attempts.map(a => a.score)) : 0;
+  const promedio = mine.attempts.length ? Math.round(mine.attempts.reduce((s, a) => s + a.score, 0) / mine.attempts.length) : 0;
+
+  const barras = mine.materias.map(m => `
+    <div class="row">
+      <div class="head" style="font-size:14px;margin-bottom:6px"><strong>${esc(m.area)}</strong><strong>${m.percent}%</strong></div>
+      <div class="bar"><div style="width:${m.percent}%"></div></div>
+    </div>`).join("") || `<p class="muted">Presenta un simulacro para ver tu progreso por materia.</p>`;
+
+  const C = 2 * Math.PI * 52;
+  const ring = `<svg width="170" height="170" viewBox="0 0 120 120" style="margin:12px 0">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#f1ebfd" stroke-width="12"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"
+        stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - mejor / 100)}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#2e2458">${mejor}%</text>
+    </svg>`;
+
+  const catalogo = exams.map(e => `
+    <div class="item">
       <div>
         <strong>${esc(e.title)}</strong>
-        <div class="muted">${esc(e.description)} · ${e.timeLimitMin} min · ${e.questions.length} preguntas</div>
+        <div class="muted">${esc(e.description)} · ${e.timeLimitMin} min · ${e.questionCount} preguntas</div>
       </div>
       <button class="primary" onclick="go('/estudiante/presentar/${e.id}')">Presentar</button>
     </div>`).join("") || `<p class="muted">No hay simulacros publicados por ahora.</p>`;
 
-  const mejor = {};
-  db.attempts.forEach(a => { if (!mejor[a.userId] || a.score > mejor[a.userId].score) mejor[a.userId] = a; });
-  const ranking = Object.values(mejor).sort((a, b) => b.score - a.score).map((a, i) => {
-    const u = db.users.find(x => x.id === a.userId);
-    const yo = a.userId === session.id ? ' style="font-weight:700"' : "";
-    return `<tr${yo}><td>${i + 1}</td><td>${esc(u.name)}</td><td>${a.score}%</td></tr>`;
+  const ranking = rank.map((r, i) => {
+    const yo = r.userId === session.id ? ' style="font-weight:800;color:var(--primary)"' : "";
+    return `<tr${yo}><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.score}%</td></tr>`;
   }).join("") || `<tr><td colspan="3" class="muted">Sin datos aún.</td></tr>`;
-
-  const historial = mine.map(a => {
-    const e = db.exams.find(x => x.id === a.examId);
-    return `<tr><td>${esc(e && e.title)}</td><td>${a.submittedAt}</td><td>${a.score}%</td>
-      <td><button class="ghost" onclick="go('/estudiante/resultado/${a.id}')">Ver</button></td></tr>`;
-  }).join("") || `<tr><td colspan="4" class="muted">Aún no has presentado simulacros.</td></tr>`;
 
   const banner = session.mustChangePassword
     ? `<div class="banner">Estás usando tu número de celular como contraseña inicial. Te recomendamos cambiarla pronto.</div>`
@@ -429,34 +667,66 @@ function renderStudentDash(app) {
 
   app.innerHTML = `
     ${banner}
-    <h2>Hola, ${esc(session.name)}</h2>
-    <div class="grid">
-      <div class="card"><div class="muted">Puntaje global</div><div class="stat">${global}%</div></div>
-      <div class="card"><div class="muted">Simulacros realizados</div><div class="stat">${mine.length}</div></div>
+    <div class="eyebrow">Panel del estudiante</div>
+    <h2>¡Hola, ${esc(session.name)}! <span style="color:var(--primary)">✦</span></h2>
+    <p class="muted">Este es tu espacio para avanzar hacia tu mejor puntaje.</p>
+
+    <div class="grid" style="margin-top:18px">
+      <div class="card"><div class="muted">Mejor puntaje</div><div class="stat">${mejor}<small>/100</small></div><div class="muted">Tu mejor resultado</div></div>
+      <div class="card"><div class="muted">Simulacros completados</div><div class="stat">${String(mine.attempts.length).padStart(2, "0")}</div><div class="muted">Evaluaciones finalizadas</div></div>
+      <div class="card"><div class="muted">Promedio general</div><div class="stat">${promedio}%</div><div class="muted">De todos tus intentos</div></div>
     </div>
 
-    <h3>Simulacros disponibles</h3>
-    ${catalogo}
+    <div class="two">
+      <div class="card"><h3>Tu progreso por materia</h3><p class="muted">Promedio de tus simulacros.</p>${barras}</div>
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center">
+        <div class="muted" style="align-self:flex-start">Tu camino</div>
+        ${ring}
+        <div class="muted">Cada intento te acerca a tu meta.</div>
+      </div>
+    </div>
 
-    <div class="card"><h3>Ranking</h3><table>
+    <div class="card" id="catalogo"><h3>Simulacros disponibles</h3>${catalogo}</div>
+    <div class="card" id="ranking"><h3>Ranking</h3><table>
       <tr><th>#</th><th>Estudiante</th><th>Mejor puntaje</th></tr>${ranking}
-    </table></div>
+    </table></div>`;
 
-    <div class="card"><h3>Mi historial</h3><table>
-      <tr><th>Simulacro</th><th>Fecha</th><th>Puntaje</th><th></th></tr>${historial}
+  if (scrollTarget) {
+    document.getElementById(scrollTarget)?.scrollIntoView({ behavior: "smooth" });
+    scrollTarget = null;
+  }
+}
+
+async function renderMyResults(app) {
+  const mine = await api("/attempts/mine");
+  const rows = mine.attempts.map(a => `<tr>
+      <td>${esc(a.examTitle)}</td><td>${String(a.submittedAt).slice(0, 10)}</td>
+      <td><span class="badge PUBLISHED">${a.score}%</span></td>
+      <td><button class="ghost" onclick="go('/estudiante/resultado/${a.id}')">Ver detalle</button></td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">Aún no has presentado simulacros.</td></tr>`;
+  app.innerHTML = `
+    <div class="eyebrow">Mis resultados</div>
+    <h2>Historial de simulacros</h2>
+    <div class="card"><table>
+      <tr><th>Simulacro</th><th>Fecha</th><th>Puntaje</th><th></th></tr>${rows}
     </table></div>`;
 }
 
 /* ---------- Presentar simulacro ---------- */
-function renderTake(app, examId) {
-  const e = db.exams.find(x => x.id === examId && x.status === "PUBLISHED");
-  if (!e || e.questions.length === 0) return (app.innerHTML = `<p>Este simulacro no está disponible.</p>`);
 
-  if (!drafts[examId]) {
-    drafts[examId] = { answers: {}, current: 0, deadline: Date.now() + e.timeLimitMin * 60000 };
+async function renderTake(app, examId) {
+  let d = drafts[examId];
+  if (!d) {
+    const e = await api(`/exams/${examId}`);
+    if (e.questions.length === 0) return (app.innerHTML = `<p>Este simulacro no está disponible.</p>`);
+    const orders = {};
+    e.questions.forEach(q => { orders[q.id] = shuffle([0, 1, 2, 3]); });
+    const startedAt = Date.now();
+    d = drafts[examId] = { exam: e, answers: {}, orders, current: 0, startedAt, deadline: startedAt + e.timeLimitMin * 60000 };
   }
-  const d = drafts[examId];
+  const e = d.exam;
   const q = e.questions[d.current];
+  const ord = d.orders[q.id] || (d.orders[q.id] = shuffle([0, 1, 2, 3]));
 
   const nav = e.questions.map((x, i) => {
     const cls = [d.answers[x.id] !== undefined ? "answered" : "", i === d.current ? "current" : ""].join(" ");
@@ -472,11 +742,11 @@ function renderTake(app, examId) {
       <div class="muted">Pregunta ${d.current + 1} de ${e.questions.length} · ${esc(q.area)} / ${esc(q.sub)}</div>
       <p style="font-size:17px;line-height:1.5">${esc(q.statement)}</p>
       ${q.imageUrl ? `<img src="${esc(q.imageUrl)}" alt="" style="max-width:100%;border-radius:8px">` : ""}
-      ${q.options.map((o, i) => `
-        <div class="opt ${d.answers[q.id] === i ? "sel" : ""}" onclick="pick(${examId},${q.id},${i})">
-          <strong>${LETTERS[i]}.</strong> ${esc(o)}
+      ${ord.map((orig, pos) => `
+        <div class="opt ${d.answers[q.id] === pos ? "sel" : ""}" onclick="pick(${examId},${q.id},${pos})">
+          <strong>${LETTERS[pos]}.</strong> ${esc(q.options[orig])}
         </div>`).join("")}
-      <div class="muted" style="margin-top:8px">Progreso guardado automáticamente.</div>
+      <div class="muted" style="margin-top:8px">Progreso guardado en esta sesión.</div>
       <div class="nav">${nav}</div>
       <div class="head">
         <button class="ghost" ${d.current === 0 ? "disabled" : ""} onclick="goQ(${examId},${d.current - 1})">← Anterior</button>
@@ -487,8 +757,8 @@ function renderTake(app, examId) {
   startTimer(examId);
 }
 
-function pick(examId, qid, i) {
-  drafts[examId].answers[qid] = i;
+function pick(examId, qid, pos) {
+  drafts[examId].answers[qid] = pos;
   route();
 }
 
@@ -515,47 +785,29 @@ function startTimer(examId) {
   timerId = setInterval(tick, 1000);
 }
 
-function submitExam(examId, auto = false) {
-  const e = db.exams.find(x => x.id === examId);
+async function submitExam(examId, auto = false) {
   const d = drafts[examId];
+  if (!d) return;
   if (!auto && !confirm("¿Finalizar y enviar el simulacro? No podrás cambiar tus respuestas.")) return;
   clearInterval(timerId);
-
-  // Copia (snapshot) de cada pregunta y de la respuesta del estudiante
-  const answers = e.questions.map(q => {
-    const sel = d.answers[q.id];
-    const selected = sel === undefined ? null : sel;
-    return {
-      questionId: q.id, statement: q.statement, options: q.options, correct: q.correct,
-      selected, isCorrect: selected === q.correct,
-      area: q.area, sub: q.sub, explanation: q.explanation
-    };
+  const answers = Object.keys(d.orders).map(qid => ({
+    questionId: Number(qid),
+    order: d.orders[qid],
+    selected: d.answers[qid] ?? null,
+  }));
+  const res = await api(`/exams/${examId}/attempts`, {
+    method: "POST",
+    body: { startedAt: d.startedAt, answers },
   });
-  const correctas = answers.filter(a => a.isCorrect).length;
-  const attempt = {
-    id: nextId++,
-    userId: session.id,
-    examId,
-    score: Math.round((correctas / e.questions.length) * 100),
-    submittedAt: new Date().toISOString().slice(0, 10),
-    answers
-  };
-  db.attempts.push(attempt);
   delete drafts[examId];
-
-  sendEmail(session.email, `Resultado: ${e.title}`,
-    `Tu puntaje es ${attempt.score}% (${correctas} de ${e.questions.length} correctas).`);
-  go(`/estudiante/resultado/${attempt.id}`);
+  go(`/estudiante/resultado/${res.id}`);
 }
 
-/* ---------- Resultados con retroalimentación y desglose ---------- */
-function renderResult(app, attemptId) {
-  const a = db.attempts.find(x => x.id === attemptId && x.userId === session.id);
-  if (!a) return (app.innerHTML = "<p>Resultado no encontrado.</p>");
-  const e = db.exams.find(x => x.id === a.examId);
-  const correctas = a.answers.filter(x => x.isCorrect).length;
+/* ---------- Resultado del estudiante ---------- */
 
-  // Agrupar por área y subcomponente
+async function renderResult(app, attemptId) {
+  const a = await api(`/attempts/${attemptId}`);
+
   const subs = {};
   a.answers.forEach(x => {
     const k = x.area + "||" + x.sub;
@@ -578,52 +830,402 @@ function renderResult(app, attemptId) {
       </div>`;
     }).join("")}`).join("");
 
-  const mas_debil = Object.values(subs)
-    .map(s => ({ ...s, p: s.ok / s.total }))
-    .sort((x, y) => x.p - y.p)[0];
-  const recomendacion = mas_debil
-    ? `Enfócate en repasar los conceptos básicos de <strong>${esc(mas_debil.sub)}</strong>.`
-    : "";
+  const debil = Object.values(subs).map(s => ({ ...s, p: s.ok / s.total })).sort((x, y) => x.p - y.p)[0];
+  const rec = debil ? `Enfócate en repasar los conceptos básicos de <strong>${esc(debil.sub)}</strong>.` : "";
 
   const revision = a.answers.map((x, i) => `
     <div class="opt ${x.isCorrect ? "ok" : "bad"}" style="cursor:default">
       <strong>${i + 1}. ${esc(x.statement)}</strong>
       <div class="muted" style="margin-top:6px">
-        Tu respuesta: ${x.selected === null ? "Sin responder" : LETTERS[x.selected] + ". " + esc(x.options[x.selected])}
-        · Correcta: ${LETTERS[x.correct]}. ${esc(x.options[x.correct])}
+        Tu respuesta: ${x.selectedIndex === null ? "Sin responder" : LETTERS[x.selectedIndex] + ". " + esc(x.options[x.selectedIndex])}
+        · Correcta: ${LETTERS[x.correctIndex]}. ${esc(x.options[x.correctIndex])}
       </div>
       <div style="margin-top:6px">${esc(x.explanation)}</div>
     </div>`).join("");
 
   app.innerHTML = `
-    <div class="head"><h2>Resultado: ${esc(e ? e.title : "Simulacro")}</h2>
+    <div class="head"><div><div class="eyebrow">Resultado</div><h2>${esc(a.examTitle)}</h2></div>
       <button class="ghost" onclick="go('/estudiante')">← Volver al panel</button></div>
     <div class="grid">
       <div class="card"><div class="muted">Puntaje</div><div class="stat">${a.score}%</div></div>
-      <div class="card"><div class="muted">Correctas</div><div class="stat">${correctas} / ${a.answers.length}</div></div>
+      <div class="card"><div class="muted">Correctas</div><div class="stat">${a.correctCount} / ${a.totalQuestions}</div></div>
     </div>
-    <p class="muted">Se envió un resumen a ${esc(session.email)} (correo simulado).</p>
-
     <div class="card"><h3>Desglose por componentes</h3>${desglose}</div>
-    ${recomendacion ? `<div class="rec">${recomendacion}</div>` : ""}
-
+    ${rec ? `<div class="rec">${rec}</div>` : ""}
     <h3 style="margin-top:24px">Revisión detallada</h3>
     ${revision}`;
 }
 
-/* ==========================================================================
-   ARRANQUE
-   ========================================================================== */
-async function boot() {
-    try {
-        const res = await fetch("/api/me");
-        if (res.ok) session = await res.json();
-    } catch {}
+/* ---------- Administradores (panel admin) ---------- */
 
-    window.addEventListener("hashchange", route);
+async function renderAdmins(app) {
+  const list = await api("/admins");
+  const rows = list.map(u => `<tr>
+      <td>${esc(u.name)}</td><td>${esc(u.email)}</td>
+      <td>${u.mustChangePassword ? '<span class="badge DRAFT">Debe cambiarla</span>' : '<span class="badge PUBLISHED">Activa</span>'}</td>
+      <td><button class="ghost" onclick="resetAdmin(${u.id})">Restablecer contraseña</button></td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">Aún no hay administradores.</td></tr>`;
+  app.innerHTML = `
+    <div class="head"><div><div class="eyebrow">Administrador</div><h2>Administradores</h2></div><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
+    <div class="card">
+      <h3>Crear administrador</h3>
+      <label class="f">Nombre</label><input id="an">
+      <label class="f">Correo</label><input id="ae" type="email">
+      <div class="err" id="aerr"></div>
+      <button class="primary" onclick="addAdmin()">Crear administrador</button>
+      <p class="muted">Se genera una contraseña temporal que se muestra una sola vez. El nuevo administrador debe cambiarla al entrar.</p>
+    </div>
+    <div class="card"><table><tr><th>Nombre</th><th>Correo</th><th>Estado</th><th></th></tr>${rows}</table></div>`;
+}
+
+async function addAdmin() {
+  try {
+    const r = await api("/admins", { method: "POST", body: { name: $("#an").value.trim(), email: $("#ae").value.trim() } });
+    alert(`Administrador creado.\nCorreo: ${r.email}\nContraseña temporal (cópiala ahora, no se volverá a mostrar):\n${r.tempPassword}`);
     route();
+  } catch (e) {
+    $("#aerr").textContent = e.message;
+  }
+}
+
+async function resetAdmin(id) {
+  if (!confirm("¿Restablecer la contraseña de este administrador?")) return;
+  const r = await api(`/admins/${id}/reset`, { method: "POST" });
+  alert(`Contraseña temporal (cópiala ahora, no se volverá a mostrar):\n${r.tempPassword}`);
+  route();
+}
+
+/* ---------- Documentos ---------- */
+
+const MIME_BY_EXT = {
+  pdf: "application/pdf",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  txt: "text/plain",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+
+const fmtSize = b => b < 1024 * 1024 ? Math.round(b / 1024) + " KB" : (b / 1024 / 1024).toFixed(1) + " MB";
+
+const linkBtn = (href, label) =>
+  `<a href="${href}" target="_blank" class="ghost" style="text-decoration:none;display:inline-block">${label}</a>`;
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("No se pudo leer el archivo."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function renderAdminDocs(app) {
+  const docs = await api("/documents");
+  const rows = docs.map(d => `<tr>
+      <td><strong>${esc(d.title)}</strong><div class="muted">${esc(d.description || "")}</div></td>
+      <td>${esc(d.fileName)}</td>
+      <td>${fmtSize(d.sizeBytes)}</td>
+      <td>${linkBtn(`/api/documents/${d.id}/file`, "Ver")}
+        <button class="ghost" onclick="delDoc(${d.id})">Eliminar</button></td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">Aún no hay documentos.</td></tr>`;
+  app.innerHTML = `
+    <div class="head"><div><div class="eyebrow">Administrador</div><h2>Documentos</h2></div><button class="ghost" onclick="go('/admin')">← Simulacros</button></div>
+    <div class="card">
+      <h3>Subir documento</h3>
+      <label class="f">Título</label><input id="dt">
+      <label class="f">Descripción (opcional)</label><textarea id="dd" rows="2"></textarea>
+      <label class="f">Archivo (PDF, Word, Excel, PowerPoint, imagen o texto; máximo 4 MB)</label>
+      <input id="df" type="file" accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.txt">
+      <div class="err" id="derr"></div>
+      <button class="primary" onclick="uploadDoc()">Subir documento</button>
+    </div>
+    <div class="card"><table><tr><th>Documento</th><th>Archivo</th><th>Tamaño</th><th></th></tr>${rows}</table></div>`;
+}
+
+async function uploadDoc() {
+  const title = $("#dt").value.trim();
+  const file = $("#df").files[0];
+  if (!title) return ($("#derr").textContent = "Escribe un título.");
+  if (!file) return ($("#derr").textContent = "Elige un archivo.");
+  if (file.size > 4 * 1024 * 1024) return ($("#derr").textContent = "El archivo supera 4 MB.");
+  const mimeType = MIME_BY_EXT[file.name.split(".").pop().toLowerCase()];
+  if (!mimeType) return ($("#derr").textContent = "Tipo de archivo no permitido.");
+  try {
+    const data = await fileToDataUrl(file);
+    await api("/documents", {
+      method: "POST",
+      body: { title, description: $("#dd").value.trim(), fileName: file.name, mimeType, data },
+    });
+    route();
+  } catch (e) {
+    $("#derr").textContent = e.message;
+  }
+}
+
+async function delDoc(id) {
+  if (!confirm("¿Eliminar este documento? Los estudiantes ya no podrán verlo.")) return;
+  await api(`/documents/${id}`, { method: "DELETE" });
+  route();
+}
+
+async function renderStudentDocs(app) {
+  const docs = await api("/documents");
+  const items = docs.map(d => `
+    <div class="item">
+      <div>
+        <strong>${esc(d.title)}</strong>
+        <div class="muted">${esc(d.description || "")}</div>
+        <div class="muted">${esc(d.fileName)} · ${fmtSize(d.sizeBytes)} · subido por ${esc(d.uploadedBy)}</div>
+      </div>
+      <a href="/api/documents/${d.id}/file" target="_blank"
+         style="text-decoration:none;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;padding:11px 18px;border-radius:12px;font-weight:700">Abrir</a>
+    </div>`).join("") || `<p class="muted">Aún no hay documentos disponibles.</p>`;
+  app.innerHTML = `
+    <div class="eyebrow">Documentos</div>
+    <h2>Material de estudio</h2>
+    <div class="card">${items}</div>`;
+}
+
+/* ---------- Documentación embebida ---------- */
+
+function renderDocs(app) {
+  app.innerHTML = `
+    <div class="head"><h2>Documentación</h2><button class="ghost" onclick="go('/login')">← Volver</button></div>
+    <div class="card"><h3>Esquema de base de datos (Prisma)</h3><pre id="docSchema" style="white-space:pre-wrap;font-size:13px"></pre></div>
+    <div class="card"><h3>README</h3><pre id="docReadme" style="white-space:pre-wrap;font-size:13px"></pre></div>`;
+  $("#docSchema").textContent = document.getElementById("schema-src").textContent.trim();
+  $("#docReadme").textContent = document.getElementById("readme-src").textContent.trim();
+}
+
+/* ---------- Arranque ---------- */
+
+async function boot() {
+  try {
+    session = await api("/me");
+  } catch {
+    session = null;
+  }
+  window.addEventListener("hashchange", route);
+  route();
 }
 boot();
+</script>
+<script type="text/plain" id="schema-src">
+// Esquema de la plataforma de simulacros tipo ICFES (Saber 11)
+// Motor: PostgreSQL. Migrar con: npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Usuarios y roles ----------
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  email              String    @unique
+  name               String
+  role               Role
+  // Estudiantes: hash (bcrypt) del celular como contraseña inicial.
+  // Administradores: hash de su contraseña segura.
+  passwordHash       String    @map("password_hash")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  createdExams Exam[]    @relation("ExamCreator")
+  attempts     Attempt[]
+
+  @@map("users")
+}
+
+// ---------- Contenido: áreas, subcomponentes, simulacros y preguntas ----------
+
+enum ExamStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Exam {
+  id           Int        @id @default(autoincrement())
+  title        String
+  description  String?    @db.Text
+  timeLimitMin Int        @map("time_limit_min")
+  status       ExamStatus @default(DRAFT)
+  createdById  Int        @map("created_by_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  createdBy User       @relation("ExamCreator", fields: [createdById], references: [id])
+  questions Question[]
+  attempts  Attempt[]
+
+  @@index([status])
+  @@map("exams")
+}
+
+model Area {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique // p. ej. "Ciencias Naturales", "Matemáticas"
+  subcomponents Subcomponent[]
+  questions     Question[]
+
+  @@map("areas")
+}
+
+model Subcomponent {
+  id        Int        @id @default(autoincrement())
+  name      String     // p. ej. "Química", "Física", "Biología"
+  areaId    Int        @map("area_id")
+  area      Area       @relation(fields: [areaId], references: [id])
+  questions Question[]
+
+  @@unique([areaId, name])
+  @@map("subcomponents")
+}
+
+model Question {
+  id              Int     @id @default(autoincrement())
+  examId          Int     @map("exam_id")
+  position        Int
+  statement       String  @db.Text
+  imageUrl        String? @map("image_url")
+  options         String[] // exactamente 4 opciones (A, B, C, D), validado en la aplicación
+  correctIndex    Int     @map("correct_index") // 0 = A ... 3 = D
+  explanation     String  @db.Text // obligatoria: retroalimentación del administrador
+  areaId          Int     @map("area_id")
+  subcomponentId  Int     @map("subcomponent_id")
+
+  exam           Exam            @relation(fields: [examId], references: [id], onDelete: Cascade)
+  area           Area            @relation(fields: [areaId], references: [id])
+  subcomponent   Subcomponent    @relation(fields: [subcomponentId], references: [id])
+  attemptAnswers AttemptAnswer[]
+
+  @@unique([examId, position])
+  @@map("questions")
+}
+
+// ---------- Intentos y respuestas ----------
+
+model Attempt {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @map("user_id")
+  examId         Int       @map("exam_id")
+  score          Int       // porcentaje 0-100 (redondeado)
+  correctCount   Int       @map("correct_count")
+  totalQuestions Int       @map("total_questions")
+  startedAt      DateTime  @map("started_at")
+  submittedAt    DateTime? @map("submitted_at")
+  emailSentAt    DateTime? @map("email_sent_at")
+
+  user    User            @relation(fields: [userId], references: [id])
+  exam    Exam            @relation(fields: [examId], references: [id])
+  answers AttemptAnswer[]
+
+  @@index([examId])
+  @@index([userId])
+  @@map("attempts")
+}
+
+// Copia (snapshot) de cada pregunta tal como se presentó en el intento.
+// Si el administrador edita o borra la pregunta después, el historial no cambia.
+model AttemptAnswer {
+  id               Int     @id @default(autoincrement())
+  attemptId        Int     @map("attempt_id")
+  questionId       Int?    @map("question_id") // referencia viva, nula si la pregunta se borró
+  position         Int
+  statement        String  @db.Text
+  options          String[]
+  correctIndex     Int     @map("correct_index")
+  explanation      String  @db.Text
+  areaName         String  @map("area_name")
+  subcomponentName String  @map("subcomponent_name")
+  selectedIndex    Int?    @map("selected_index") // null = sin responder
+  isCorrect        Boolean @map("is_correct")
+
+  attempt  Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([attemptId])
+  @@map("attempt_answers")
+}
+
+</script>
+<script type="text/plain" id="readme-src">
+# Plataforma de simulacros tipo ICFES (Saber 11)
+
+## Estructura de carpetas
+
+```
+icfes-simulacros/
+├── prisma/
+│   └── schema.prisma            # Usuarios, roles, áreas, subcomponentes, simulacros, preguntas, intentos y respuestas (snapshot)
+├── prototipo/
+│   └── index.html               # Prototipo navegable: panel admin + panel estudiante (sin servidor)
+└── src/                         # Versión de producción (pendiente de implementar)
+    ├── app/
+    │   ├── login/               # Login único; redirige según user.role
+    │   ├── admin/               # Solo ADMIN
+    │   │   ├── page.tsx         # Dashboard de simulacros
+    │   │   ├── simulacro/[id]/  # Constructor: datos generales, preguntas, carga masiva
+    │   │   └── resultados/[id]/ # Resultados globales por simulacro
+    │   └── estudiante/          # Solo STUDENT
+    │       ├── page.tsx         # Dashboard: puntaje global, catálogo publicado, ranking, historial
+    │       ├── presentar/[id]/  # Prueba con temporizador y autoguardado
+    │       └── resultado/[id]/  # Revisión, desglose por componentes y recomendación
+    ├── api/                     # Endpoints REST (auth, exams, questions, attempts, ranking)
+    ├── lib/
+    │   ├── auth.ts              # Hash de contraseñas (bcrypt) y sesiones
+    │   ├── rbac.ts              # Middleware de roles para /admin y /estudiante
+    │   ├── db.ts                # Cliente Prisma
+    │   ├── scoring.ts           # Cálculo de puntajes y desglose por subcomponente
+    │   ├── recommendation.ts    # Recomendación según el subcomponente más bajo
+    │   ├── mailer.ts            # Envío del resumen por correo al terminar el intento
+    │   └── importers/           # Lectura de carga masiva CSV (csv-parse) y JSON
+    └── middleware.ts            # Protección de rutas por rol
+```
+
+## Reglas clave
+
+- **Estados del simulacro:** `DRAFT` (borrador) y `PUBLISHED`. El estudiante solo ve los publicados.
+- **Integridad del historial:** cada intento guarda una copia de las preguntas y respuestas (`attempt_answers`). Editar una pregunta después no altera los puntajes anteriores.
+- **Retroalimentación obligatoria:** toda pregunta exige una explicación.
+- **Contraseña inicial del estudiante:** se guarda solo el hash del celular y se marca `must_change_password`.
+
+## Ejecutar el prototipo
+
+Abrir `prototipo/index.html` en el navegador. Credenciales de prueba:
+
+- Administrador: creado con el script `seed-admin.js` (no se publican contraseñas)
+- Estudiante: `ana@demo.com` / `3001234567`
+
+## Ejecutar el esquema
+
+```bash
+npm install prisma @prisma/client
+export DATABASE_URL="postgresql://usuario:clave@localhost:5432/icfes"
+npx prisma migrate dev --name init
+```
+
+## Pendiente para producción
+
+- Endpoints y middleware de sesión (el prototipo solo simula el backend).
+- Hash real con bcrypt y cambio obligatorio de contraseña inicial.
+- Subida de imágenes para preguntas (hoy el prototipo acepta una URL).
+- Envío real de correos (SMTP o servicio transaccional).
+- Importación CSV con parser robusto (los campos pueden contener comas o saltos de línea).
+
 </script>
 </body>
 </html>
